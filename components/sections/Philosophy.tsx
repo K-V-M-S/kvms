@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { duration, ease, inViewOnce } from "@/lib/motion";
-import Threads from "@/components/vendor/reactbits/Threads";
+import Particles from "@/components/vendor/reactbits/Particles";
 
 const tones = ["#1c7cf0", "#0fbf93", "#7b4fe8"];
 
@@ -27,21 +27,21 @@ export function Philosophy() {
 
   return (
     <section className="relative isolate grain overflow-hidden border-t border-line py-28 lg:py-36">
-      {/* Threads runs behind the whole section; the scrims keep the copy
-          readable where it crosses the brighter strands. */}
-      <div aria-hidden className="absolute inset-0 -z-20 opacity-70">
-        <Threads
-          color="#2f6fd0"
-          accentColor="#7b4fe8"
-          amplitude={1.4}
-          distance={0.42}
-          lineCount={70}
-          speed={0.45}
-          thickness={0.55}
-          softness={1.5}
-          angle={18}
-          brightness={1.2}
-          enableMouseInteraction
+      {/* The same dot field as the hero, so the page reads as one world. */}
+      <div aria-hidden className="absolute inset-0 -z-20">
+        <Particles
+          particleColors={["#e8f1ff", "#5aa3ff", "#7b4fe8", "#f7941e"]}
+          particleCount={520}
+          particleSpread={13}
+          particleBaseSize={170}
+          sizeRandomness={0.85}
+          speed={0.1}
+          cameraDistance={18}
+          glow={0.7}
+          twinkle={0.5}
+          moveParticlesOnHover
+          particleHoverFactor={0.7}
+          clickBurst={false}
         />
       </div>
       <div
@@ -49,7 +49,7 @@ export function Philosophy() {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(62% 55% at 50% 38%, rgba(4,6,14,.92), rgba(4,6,14,.55) 60%, transparent 78%)",
+            "radial-gradient(62% 55% at 50% 38%, rgba(4,6,14,.8), rgba(4,6,14,.4) 60%, transparent 78%)",
         }}
       />
 
