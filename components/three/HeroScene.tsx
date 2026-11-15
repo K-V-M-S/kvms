@@ -54,8 +54,8 @@ const vertex = /* glsl */ `
   float ripple(vec3 p, vec3 origin, float age) {
     float alive = step(0.0, age);
     float d = distance(p, origin) - age * 1.15;
-    float band = exp(-d * d * 26.0);
-    return alive * band * exp(-age * 0.75);
+    float band = exp(-d * d * 46.0);
+    return alive * band * exp(-age * 1.05);
   }
 
   void main() {
@@ -88,7 +88,7 @@ const vertex = /* glsl */ `
     vDepth = clamp((-mv.z - 2.3) / 2.2, 0.0, 1.0);
 
     float twinkle = 0.86 + 0.14 * sin(uTime * 0.7 + aSeed * 42.0);
-    gl_PointSize = aSize * twinkle * uSizeMul * (1.0 + glow * 1.1) * uPixelRatio * (uPointScale / -mv.z);
+    gl_PointSize = aSize * twinkle * uSizeMul * (1.0 + glow * 0.4) * uPixelRatio * (uPointScale / -mv.z);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -119,15 +119,15 @@ const fragment = /* glsl */ `
     /* The disc runs warm at the centre and cools toward the rim. */
     vec3 disc = mix(uDiscInner, uDiscOuter, smoothstep(0.2, 1.1, vRad));
     vec3 col = mix(shell, disc, vKind);
-    col = mix(col, vec3(1.0), vGlow * 0.55);
+    col = mix(col, vec3(1.0), vGlow * 0.2);
 
     float body = mix(
       (0.55 + vShade * 0.5) * (1.0 + vKind * 0.45) * (1.0 - vDepth * 0.34),
-      vGlow * 0.5 + 0.06,
+      vGlow * 0.18 + 0.05,
       uGlow
     );
 
-    gl_FragColor = vec4(col, a * body * uOpacity * (1.0 + vGlow * 0.8));
+    gl_FragColor = vec4(col, a * body * uOpacity * (1.0 + vGlow * 0.3));
   }
 `;
 

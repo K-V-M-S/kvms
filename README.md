@@ -105,9 +105,11 @@ a soft bloom pass underneath):
   than outer ones, the way a real disc does — running warm amber at the centre
   and violet at the rim
 
-At rest it simply turns. A ripple of brightness crosses it every seven seconds,
-and clicking anywhere in the hero starts one from that point (up to three at
-once). The ripple only changes light, never position, so the form never breaks.
+At rest it simply turns. A thin band of brightness crosses it every seven
+seconds, and clicking anywhere in the hero starts one from that point (up to
+three at once). The ripple only changes light, never position, so the form
+never breaks — and it is deliberately restrained: it leans the dots toward
+white rather than washing them out.
 
 The words sit along the bottom edge, small enough to read as a caption to the
 object rather than compete with it — the object gets the whole frame.
@@ -118,7 +120,9 @@ uniforms and nothing else. Knobs worth knowing:
 - size and density: `shellRows` / `shellCols` / `discCount` / `pointScale` in
   the exported component, set separately for phones
 - framing: the camera distance, also set separately for phones
-- ripple cadence and speed: `CYCLE` and the `ripple()` function
+- ripple cadence, width and speed: `CYCLE` and the `ripple()` function
+- how strongly the ripple reads: the `vGlow` terms in the fragment shader (the
+  white mix, the alpha boost) and the point-size boost in the vertex shader
 - colour: the four `u*` colour uniforms (shell dim/lit, disc inner/outer)
 
 Note: `gl_PointSize` is in device pixels, so it is multiplied by the renderer's
