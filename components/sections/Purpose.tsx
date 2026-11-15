@@ -88,7 +88,7 @@ export function Purpose() {
                 <AccordionHeader>
                   <AccordionTrigger
                     onClick={() => goTo(i)}
-                    className="group flex w-full items-center gap-4 py-6 text-left"
+                    className="group flex w-full items-center gap-4 py-4 text-left"
                   >
                     <span className="relative h-[7px] w-[7px] shrink-0">
                       <span className="absolute inset-0 rounded-full bg-line" />
@@ -97,7 +97,7 @@ export function Purpose() {
                         style={{ background: c.tone, boxShadow: `0 0 18px ${c.tone}` }}
                       />
                     </span>
-                    <span className="font-display text-[clamp(21px,2.6vw,30px)] font-light tracking-[-0.025em] text-muted transition-colors duration-400 group-hover:text-paper/80 group-data-[state=open]:text-paper">
+                    <span className="font-display text-[clamp(19px,2.1vw,25px)] font-light tracking-[-0.025em] text-muted transition-colors duration-400 group-hover:text-paper/80 group-data-[state=open]:text-paper">
                       {c.title}
                     </span>
                     <span
@@ -110,7 +110,7 @@ export function Purpose() {
                   transition={{ ...spring.soft, stiffness: 240 }}
                   className="overflow-hidden"
                 >
-                  <p className="measure block pb-6 pl-[27px] text-[15.5px] leading-[1.7] text-muted">
+                  <p className="measure block pb-5 pl-[27px] text-[15px] leading-[1.65] text-muted">
                     {c.body}
                   </p>
                 </AccordionContent>

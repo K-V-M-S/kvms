@@ -30,7 +30,7 @@
   --shell: 1240px;
   /* Both pinned sections size their content block to this, so the two read
      as a pair rather than two different heights. */
-  --pin-block: 36rem;
+  --pin-block: 27rem;
 }
 
 * { border-color: var(--color-line); }

@@ -75,7 +75,7 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | SVG path drawing (`draw` variant) for the network |
+| Philosophy | three nested polygons sharing a centre, each turning at its own speed in its own direction; hovering a tenet brings its ring forward (`PhilosophyFigure.tsx`) |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
@@ -222,7 +222,7 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | SVG path drawing (`draw` variant) for the network |
+| Philosophy | three nested polygons sharing a centre, each turning at its own speed in its own direction; hovering a tenet brings its ring forward (`PhilosophyFigure.tsx`) |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
