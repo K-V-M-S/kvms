@@ -7,7 +7,7 @@ import { Reveal, RevealItem } from "@/components/ui/Reveal";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-ink-2">
+    <footer className="bg-ink-2">
       <div className="shell py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div>

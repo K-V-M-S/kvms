@@ -57,7 +57,7 @@ const principles = [
 
 export function Principles() {
   return (
-    <section className="border-t border-line py-28 lg:py-36">
+    <section className="py-28 lg:py-36">
       <div className="shell">
         <div>
           <SectionLabel>How we work</SectionLabel>

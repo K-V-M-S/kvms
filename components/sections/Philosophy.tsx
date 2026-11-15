@@ -32,7 +32,7 @@ export function Philosophy({
 } = {}) {
 
   return (
-    <section className="relative isolate grain overflow-hidden border-t border-line py-28 lg:py-36">
+    <section className="relative isolate grain overflow-hidden py-28 lg:py-36">
       {/* The same dot field as the hero, so the page reads as one world. */}
       {background && (
       <div aria-hidden className="absolute inset-0 -z-20">

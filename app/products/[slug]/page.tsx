@@ -42,7 +42,7 @@ export default async function ProductPage({
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate grain overflow-hidden border-b border-line pb-20 pt-[132px] lg:pb-28 lg:pt-[164px]">
+      <section className="relative isolate grain overflow-hidden pb-20 pt-[132px] lg:pb-28 lg:pt-[164px]">
         <div
           aria-hidden
           className="absolute inset-0 -z-10"
@@ -94,7 +94,7 @@ export default async function ProductPage({
       </section>
 
       {/* Problem */}
-      <section className="border-b border-line py-24 lg:py-32">
+      <section className="py-24 lg:py-32">
         <div className="shell grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
           <h2 className="display-md text-[clamp(28px,3.4vw,42px)] text-paper">
             {product.problem.heading}
@@ -111,7 +111,7 @@ export default async function ProductPage({
       </section>
 
       {/* Capabilities */}
-      <section className="border-b border-line py-24 lg:py-32">
+      <section className="py-24 lg:py-32">
         <div className="shell">
           <div className="mb-14 max-w-2xl">
             <SectionLabel tone={product.accent}>What it does</SectionLabel>
@@ -125,7 +125,7 @@ export default async function ProductPage({
       </section>
 
       {/* How it works */}
-      <section className="border-b border-line py-24 lg:py-32">
+      <section className="py-24 lg:py-32">
         <div className="shell">
           <div className="max-w-2xl">
             <SectionLabel tone={product.accent}>How it works</SectionLabel>
@@ -162,7 +162,7 @@ export default async function ProductPage({
       </section>
 
       {/* Use cases */}
-      <section className="border-b border-line py-24 lg:py-32">
+      <section className="py-24 lg:py-32">
         <div className="shell">
           <div className="max-w-2xl">
             <SectionLabel tone={product.accent}>Who it is for</SectionLabel>

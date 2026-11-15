@@ -18,7 +18,7 @@ export function Vision() {
   return (
     <section
       ref={ref}
-      className="relative isolate overflow-hidden border-t border-line py-32 lg:py-44"
+      className="relative isolate overflow-hidden py-32 lg:py-44"
     >
       <motion.div
         aria-hidden

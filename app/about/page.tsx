@@ -36,7 +36,7 @@ export default function AboutPage() {
         intro="KVMSLabs builds innovative software that solves real problems, simplifies people's lives, empowers businesses and contributes something back. We believe technology should not simply exist to make businesses more efficient. It should create meaningful value for everyone."
       />
 
-      <section className="border-b border-line py-24 lg:py-32">
+      <section className="py-24 lg:py-32">
         <div className="shell grid gap-14 lg:grid-cols-3 lg:gap-12">
           {story.map((s, i) => (
             <Rise key={s.heading} delay={i * 0.08}>

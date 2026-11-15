@@ -53,7 +53,7 @@ function Slab({ index }: { index: number }) {
   return (
     <div
       ref={ref}
-      className="relative border-t border-line py-24 first:border-t-0 lg:py-32"
+      className="relative py-24 lg:py-32"
     >
       <motion.div
         aria-hidden
@@ -154,7 +154,7 @@ function Slab({ index }: { index: number }) {
 
 export function ProductShowcase() {
   return (
-    <section id="products" className="relative border-t border-line">
+    <section id="products" className="relative">
       <div className="shell pt-28 lg:pt-36">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>

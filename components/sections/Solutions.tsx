@@ -106,7 +106,7 @@ export function Solutions() {
     <section
       {...wrapperProps}
       id="solutions"
-      className={`${wrapperProps.className} border-t border-line`}
+      className={wrapperProps.className}
     >
       <div {...stickyProps} className={`${stickyProps.className} py-28 lg:py-0`}>
       <div className="shell w-full">

@@ -51,7 +51,7 @@ export function Purpose() {
   );
 
   return (
-    <section {...wrapperProps} className={`${wrapperProps.className} border-t border-line`}>
+    <section {...wrapperProps}>
       <div {...stickyProps} className={`${stickyProps.className} py-28 lg:py-0`}>
         <div className="shell grid w-full gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
           <div>

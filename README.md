@@ -138,6 +138,13 @@ anywhere feels heavy.
 
 ## Design system
 
+Sections are separated by tone, not by hairlines: `main > section` alternates
+between the base ink and `--color-ink-alt`, one shade up, via a single
+`nth-of-type` rule in `app/globals.css`. It works on any page whatever the
+section order, and a section opts out with `data-surface="base"` (the final
+call-to-action does, so the footer always reads as a different shade).
+Hairlines are kept only inside components, where they divide rows and cells.
+
 Tokens live in `app/globals.css` under `@theme`. Section labels are small
 outlined badges - a filled chip carrying the brand dot, then the label in its
 own cell, set in mono caps (`components/ui/SectionLabel.tsx`); each section

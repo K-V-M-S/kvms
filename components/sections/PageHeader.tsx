@@ -25,7 +25,7 @@ export function PageHeader({
   const t = tones[tone];
 
   return (
-    <section className="relative isolate grain overflow-hidden border-b border-line pb-16 pt-[136px] lg:pb-24 lg:pt-[168px]">
+    <section className="relative isolate grain overflow-hidden pb-16 pt-[136px] lg:pb-24 lg:pt-[168px]">
       {/* A dot grid that answers the pointer, keyed to this page's accent. */}
       <div aria-hidden className="absolute inset-0 -z-20">
         <DotField

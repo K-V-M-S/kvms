@@ -9,7 +9,7 @@ import { duration, ease, inViewOnce, spring } from "@/lib/motion";
 
 export function FinalCTA() {
   return (
-    <section className="relative isolate overflow-hidden border-t border-line">
+    <section data-surface="base" className="relative isolate overflow-hidden">
       <motion.div
         aria-hidden
         className="absolute inset-0 -z-10"

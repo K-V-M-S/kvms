@@ -10,6 +10,8 @@
   --color-ink: #04060e;
   --color-ink-2: #070b18;
   --color-ink-3: #0c1226;
+  /* The alternating section surface: one step up from the base. */
+  --color-ink-alt: #080e20;
   --color-line: #1a2340;
   --color-paper: #eef2fb;
   --color-muted: #8894b4;
@@ -75,6 +77,12 @@ body {
   padding-inline: 24px;
 }
 @media (min-width: 1024px) { .shell { padding-inline: 40px; } }
+
+/* Sections alternate between the base and one shade up, instead of being
+   split by a hairline. A section opts out with data-surface="base". */
+main > section:nth-of-type(even):not([data-surface="base"]) {
+  background-color: var(--color-ink-alt);
+}
 
 /* Surfaces --------------------------------------------------- */
 .panel {
