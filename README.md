@@ -75,8 +75,7 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | React Bits "DotField" - a dot grid that bulges under the pointer |
-| Page headers | React Bits "PatternWaves" - a lit halftone surface, keyed to each page's accent |
+| Philosophy and page headers | React Bits "PatternWaves" - a lit halftone surface, keyed to each section's accent |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
@@ -86,18 +85,15 @@ React; and the point field runs entirely in the vertex shader.
 
 ## Third-party: React Bits
 
-`components/vendor/reactbits/DotField.tsx` is the "DotField" background from
-[React Bits](https://reactbits.dev), vendored unchanged with its licence
-alongside it. It needs no npm dependencies and pauses itself off screen.
+`components/vendor/reactbits/PatternWaves.tsx` is the "PatternWaves"
+background from [React Bits](https://reactbits.dev), vendored unchanged with
+its licence alongside it. It is a lit halftone surface that moves like draped
+silk and reacts to the pointer.
 
-`DotField` is a quiet dot grid that bulges under the pointer, like a lens
-passing over it (`cursorRadius` and `bulgeStrength` control that). It runs
-behind the philosophy section.
-
-`PatternWaves.tsx` is the one background here that needs an npm dependency:
-`ogl`, a small public-domain WebGL library. It is a lit halftone surface that
-moves like draped silk, and it runs behind every page header, keyed to that
-page's accent.
+It runs behind every page header and behind the philosophy section, keyed to
+the accent of whatever it sits in. It needs `ogl`, a small public-domain
+WebGL library - the only npm dependency any of these backgrounds has asked
+for.
 
 Only one field runs per page: the philosophy section takes `background={false}`
 on the vision page, where the header already carries one. Two stacked read as
@@ -268,8 +264,7 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | React Bits "DotField" - a dot grid that bulges under the pointer |
-| Page headers | React Bits "PatternWaves" - a lit halftone surface, keyed to each page's accent |
+| Philosophy and page headers | React Bits "PatternWaves" - a lit halftone surface, keyed to each section's accent |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
@@ -279,18 +274,15 @@ React; and the point field runs entirely in the vertex shader.
 
 ## Third-party: React Bits
 
-`components/vendor/reactbits/DotField.tsx` is the "DotField" background from
-[React Bits](https://reactbits.dev), vendored unchanged with its licence
-alongside it. It needs no npm dependencies and pauses itself off screen.
+`components/vendor/reactbits/PatternWaves.tsx` is the "PatternWaves"
+background from [React Bits](https://reactbits.dev), vendored unchanged with
+its licence alongside it. It is a lit halftone surface that moves like draped
+silk and reacts to the pointer.
 
-`DotField` is a quiet dot grid that bulges under the pointer, like a lens
-passing over it (`cursorRadius` and `bulgeStrength` control that). It runs
-behind the philosophy section.
-
-`PatternWaves.tsx` is the one background here that needs an npm dependency:
-`ogl`, a small public-domain WebGL library. It is a lit halftone surface that
-moves like draped silk, and it runs behind every page header, keyed to that
-page's accent.
+It runs behind every page header and behind the philosophy section, keyed to
+the accent of whatever it sits in. It needs `ogl`, a small public-domain
+WebGL library - the only npm dependency any of these backgrounds has asked
+for.
 
 Only one field runs per page: the philosophy section takes `background={false}`
 on the vision page, where the header already carries one. Two stacked read as

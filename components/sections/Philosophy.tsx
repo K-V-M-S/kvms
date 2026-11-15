@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { duration, ease, inViewOnce } from "@/lib/motion";
-import DotField from "@/components/vendor/reactbits/DotField";
+import PatternWaves from "@/components/vendor/reactbits/PatternWaves";
 
 const tones = ["#1c7cf0", "#0fbf93", "#7b4fe8"];
 
@@ -36,20 +36,17 @@ export function Philosophy({
       {/* The same dot field as the hero, so the page reads as one world. */}
       {background && (
       <div aria-hidden className="absolute inset-0 -z-20">
-        <DotField
-          dotRadius={1.3}
-          dotSpacing={24}
-          gradientFrom="#1c7cf0"
-          gradientTo="#cbb6ff"
-          gradientAngle={120}
-          glowColor="#7b4fe8"
-          glowRadius={210}
-          glowIntensity={0.6}
-          cursorRadius={280}
-          bulgeStrength={0.85}
-          baseOpacity={0.45}
-          sparkle={false}
-          holdToZoom={false}
+        <PatternWaves
+          preset="silk"
+          color="#a78bff"
+          backgroundColor="#04060e"
+          opacity={0.95}
+          fade="edges"
+          fadeSize={0.65}
+          speed={0.5}
+          interactive
+          cursorSize={46}
+          cursorStrength={0.55}
         />
       </div>
       )}
