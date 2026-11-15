@@ -136,6 +136,14 @@ IntersectionObserver flips the R3F `frameloop` to `never`). Without that it
 keeps rendering ~22k points every frame for the whole page, and scrolling
 anywhere feels heavy.
 
+## A note on scrolling
+
+`html` deliberately does **not** set `scroll-behavior: smooth`. With it set,
+the App Router animates its scroll reset on every navigation, so leaving one
+page near the bottom could land you part-way down the next one. Smooth
+scrolling is asked for per call instead (`window.scrollTo({ behavior:
+"smooth" })` in the pinned-steps hook), which is unaffected.
+
 ## Design system
 
 Sections are separated by tone, not by hairlines: `main > section` alternates
@@ -313,6 +321,14 @@ The hero canvas stops drawing once it scrolls off screen (an
 IntersectionObserver flips the R3F `frameloop` to `never`). Without that it
 keeps rendering ~22k points every frame for the whole page, and scrolling
 anywhere feels heavy.
+
+## A note on scrolling
+
+`html` deliberately does **not** set `scroll-behavior: smooth`. With it set,
+the App Router animates its scroll reset on every navigation, so leaving one
+page near the bottom could land you part-way down the next one. Smooth
+scrolling is asked for per call instead (`window.scrollTo({ behavior:
+"smooth" })` in the pinned-steps hook), which is unaffected.
 
 ## Design system
 

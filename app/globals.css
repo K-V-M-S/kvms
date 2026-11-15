@@ -38,7 +38,9 @@
 * { border-color: var(--color-line); }
 
 html {
-  scroll-behavior: smooth;
+  /* Deliberately not `scroll-behavior: smooth`: that makes the router
+     animate its scroll reset on navigation, so you can land part-way down
+     the next page. Smooth scrolling is done per call where it is wanted. */
   -webkit-text-size-adjust: 100%;
 }
 
@@ -141,7 +143,6 @@ main > section:nth-of-type(even):not([data-surface="base"]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
