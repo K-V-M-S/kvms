@@ -8,14 +8,18 @@ import { useReducedMotion } from "motion/react";
 /* ---------------------------------------------------------------------------
  * "Order, propagating."
  *
- * A drifting nebula of light. Every few seconds a wave expands outward; where
+ * A drifting nebula of light. Every few seconds a front expands outward; where
  * it passes, the drift snaps into the geometry of the KVMSLabs mark — a
- * crystalline core inside four crossing orbits — then relaxes back. The four
- * coloured bodies ride those same orbits, so when the structure resolves they
- * are already on it. Clicking anywhere in the hero fires another wave.
+ * crystalline core inside four crossing orbits — the orbit wireframe ignites,
+ * and then the whole thing dissolves back into drift. The four coloured bodies
+ * ride those same orbits, so when the structure resolves they are already on
+ * it. Clicking anywhere in the hero fires another front from that point.
  *
- * All motion happens in the vertex shader: one draw call, no per-frame CPU
- * work beyond four orbit positions and a handful of uniforms.
+ * On load the field arrives scattered and already ordered, gathers inward into
+ * the mark, holds, and releases into drift.
+ *
+ * Everything moves in the vertex shader. Per frame the CPU computes four orbit
+ * positions and writes a handful of uniforms; nothing else.
  * ------------------------------------------------------------------------- */
 
 const ORBITS = [
@@ -24,6 +28,12 @@ const ORBITS = [
   { color: "#f7941e", radius: 2.66, tilt: [-0.55, 0.9, 0.25], speed: 0.13, phase: 3.5 },
   { color: "#7b4fe8", radius: 3.18, tilt: [1.02, -0.5, 0.4], speed: -0.1, phase: 5.2 },
 ] as const;
+
+/* Timings, in seconds. */
+const INTRO_GATHER = 2.1; // scattered -> assembled
+const INTRO_HOLD = 2.4; // structure stays whole
+const INTRO_END = 3.6; // released into drift
+const CYCLE = 5.6; // between automatic fronts
 
 const orbitMatrix = (tilt: readonly number[]) =>
   new THREE.Matrix4().makeRotationFromEuler(
@@ -37,6 +47,13 @@ function orbitPoint(i: number, a: number, out = new THREE.Vector3()) {
   return out.applyMatrix4(orbitMatrix(o.tilt));
 }
 
+/** How far out the field sits during the opening gather. */
+function gatherAt(t: number) {
+  const k = Math.min(1, Math.max(0, t / INTRO_GATHER));
+  const eased = k * k * (3 - 2 * k);
+  return 1.75 + (1 - 1.75) * eased;
+}
+
 function makeRandom(seed: number) {
   let t = seed;
   return () => {
@@ -47,14 +64,45 @@ function makeRandom(seed: number) {
   };
 }
 
-const vertex = /* glsl */ `
+/* Shared between the particle field and the orbit wireframe, so both read the
+   same fronts and ignite together. */
+const COMMON = /* glsl */ `
   uniform float uTime;
   uniform vec4  uPulses[3];   // xyz origin, w start time (w < -900 = unused)
+
+  /* A front races out; order snaps on behind it, holds, then dissolves. */
+  float wave(vec3 p, vec3 origin, float age) {
+    float alive = step(0.0, age);
+    float d = distance(p, origin) - age * 4.2;
+    float arrive = 1.0 - smoothstep(-0.06, 0.55, d);
+    float hold = 1.0 - smoothstep(1.35, 3.7, age);
+    return alive * arrive * hold;
+  }
+
+  float orderAt(vec3 p) {
+    float gate = step(${INTRO_END.toFixed(1)}, uTime);
+    float o = gate * wave(p, vec3(0.0), mod(uTime - ${INTRO_END.toFixed(1)}, ${CYCLE.toFixed(1)}) - 0.7);
+    for (int i = 0; i < 3; i++) {
+      float t0 = uPulses[i].w;
+      o = max(o, step(-900.0, t0) * wave(p, uPulses[i].xyz, uTime - t0));
+    }
+    float intro = 1.0 - smoothstep(${INTRO_HOLD.toFixed(1)}, ${INTRO_END.toFixed(1)}, uTime);
+    return clamp(max(o, intro), 0.0, 1.0);
+  }
+
+  float gatherNow() {
+    return mix(1.75, 1.0, smoothstep(0.0, ${INTRO_GATHER.toFixed(1)}, uTime));
+  }
+`;
+
+const fieldVertex = /* glsl */ `
+  ${COMMON}
+
   uniform vec3  uAcc[4];      // live orbit body positions
   uniform vec3  uAccCol[4];
   uniform vec3  uPointer;
-  uniform float uScale;
   uniform float uPointScale;
+  uniform float uSizeMul;
 
   attribute vec3  aTarget;    // the ordered position
   attribute vec3  aSeed;
@@ -73,27 +121,11 @@ const vertex = /* glsl */ `
     );
   }
 
-  /* A front races out; order snaps on behind it, holds, then dissolves. */
-  float wave(vec3 p, vec3 origin, float age) {
-    float alive = step(0.0, age);
-    float d = distance(p, origin) - age * 4.2;
-    float arrive = 1.0 - smoothstep(-0.06, 0.55, d);
-    float hold = 1.0 - smoothstep(1.35, 3.7, age);
-    return alive * arrive * hold;
-  }
-
   void main() {
-    float order = wave(position, vec3(0.0), mod(uTime, 5.6) - 0.7);
-
-    for (int i = 0; i < 3; i++) {
-      float t0 = uPulses[i].w;
-      float used = step(-900.0, t0);
-      order = max(order, used * wave(position, uPulses[i].xyz, uTime - t0));
-    }
-    order = clamp(order, 0.0, 1.0);
+    float order = orderAt(position);
 
     vec3 organic = position + drift(position * 0.45, uTime) * (0.3 + aSeed.x * 0.34);
-    vec3 pos = mix(organic, aTarget, smoothstep(0.0, 1.0, order)) * uScale;
+    vec3 pos = mix(organic, aTarget, smoothstep(0.0, 1.0, order)) * gatherNow();
 
     /* The pointer pushes a soft dent through the field. */
     vec3 away = pos - uPointer;
@@ -115,16 +147,17 @@ const vertex = /* glsl */ `
     vOrder = order;
     vDepth = clamp((-mv.z - 4.0) / 9.0, 0.0, 1.0);
 
-    gl_PointSize = aSize * (1.0 + order * 1.9) * (uPointScale / -mv.z);
+    /* Chaos is soft and diffuse; order is fine and precise. */
+    gl_PointSize = aSize * (1.0 - order * 0.45) * uSizeMul * (uPointScale / -mv.z);
     gl_Position = projectionMatrix * mv;
   }
 `;
 
-const fragment = /* glsl */ `
-  precision mediump float;
-
-  uniform vec3 uDeep;
-  uniform vec3 uBright;
+const fieldFragment = /* glsl */ `
+  uniform vec3  uDeep;
+  uniform vec3  uBright;
+  uniform float uTime;
+  uniform float uGlow;        // 0 = sharp pass, 1 = soft bloom pass
 
   varying float vOrder;
   varying float vDepth;
@@ -134,13 +167,46 @@ const fragment = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float d = dot(c, c);
     if (d > 0.25) discard;
-    float a = smoothstep(0.25, 0.0, d);
-    a *= a;
 
-    vec3 base = mix(uDeep, uBright, clamp(0.18 + vOrder * 0.9 - vDepth * 0.25, 0.0, 1.0));
+    float sharp = smoothstep(0.25, 0.0, d);
+    float soft = smoothstep(0.25, 0.0, d);
+    float a = mix(sharp * sharp, soft * soft * soft, uGlow);
+
+    vec3 base = mix(uDeep, uBright, clamp(0.3 + vOrder * 0.8 - vDepth * 0.25, 0.0, 1.0));
     vec3 col = mix(base, vTint.rgb, vTint.a);
 
-    gl_FragColor = vec4(col, a * (0.36 + vOrder * 0.54) * (1.0 - vDepth * 0.34));
+    /* The bloom pass only shows where the field has crystallised. */
+    float body = mix(0.5 + vOrder * 0.5, vOrder * vOrder * 0.055, uGlow);
+    float fade = smoothstep(0.0, 0.8, uTime);
+
+    gl_FragColor = vec4(col, a * body * (1.0 - vDepth * 0.34) * fade);
+  }
+`;
+
+/* The four orbits, drawn as line segments that ignite with the front. */
+const wireVertex = /* glsl */ `
+  ${COMMON}
+
+  attribute vec3 aColor;
+  varying vec3  vColor;
+  varying float vOrder;
+
+  void main() {
+    vOrder = orderAt(position);
+    vColor = aColor;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position * gatherNow(), 1.0);
+  }
+`;
+
+const wireFragment = /* glsl */ `
+  uniform float uTime;
+  varying vec3  vColor;
+  varying float vOrder;
+
+  void main() {
+    /* Wires ignite as the structure lands, not while it is still scattered. */
+    float settle = smoothstep(0.7, 1.9, uTime);
+    gl_FragColor = vec4(vColor, vOrder * vOrder * 0.52 * settle);
   }
 `;
 
@@ -155,7 +221,9 @@ function Field({
   count: number;
   pointScale: number;
 }) {
-  const material = useRef<THREE.ShaderMaterial>(null);
+  const sharp = useRef<THREE.ShaderMaterial>(null);
+  const bloom = useRef<THREE.ShaderMaterial>(null);
+  const wire = useRef<THREE.ShaderMaterial>(null);
   const group = useRef<THREE.Group>(null);
   const bodies = useRef<(THREE.Group | null)[]>([null, null, null, null]);
   const pulses = useRef<Pulse[]>([]);
@@ -171,6 +239,7 @@ function Field({
 
     const golden = Math.PI * (3 - Math.sqrt(5));
     const shellCount = Math.floor(count * 0.42);
+    const perRing = Math.ceil((count - shellCount) / 4);
     const v = new THREE.Vector3();
 
     for (let i = 0; i < count; i++) {
@@ -192,8 +261,10 @@ function Field({
         target[i * 3 + 1] = y * rr;
         target[i * 3 + 2] = Math.sin(a) * ring * rr;
       } else {
-        const o = (i - shellCount) % 4;
-        orbitPoint(o, rand() * Math.PI * 2, v);
+        const n = i - shellCount;
+        const o = n % 4;
+        /* Evenly spaced along the orbit, so the crystallised ring is clean. */
+        orbitPoint(o, (Math.floor(n / 4) / perRing) * Math.PI * 2, v);
         const spread = 0.028;
         target[i * 3] = v.x + (rand() - 0.5) * spread;
         target[i * 3 + 1] = v.y + (rand() - 0.5) * spread;
@@ -214,28 +285,54 @@ function Field({
     return g;
   }, [count]);
 
-  const uniforms = useMemo(
-    () => ({
+  /* Orbit wireframe: four closed polylines in their own accent colour. */
+  const wireGeometry = useMemo(() => {
+    const SEGMENTS = 150;
+    const pos: number[] = [];
+    const col: number[] = [];
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+
+    ORBITS.forEach((o, idx) => {
+      const c = new THREE.Color(o.color);
+      for (let k = 0; k < SEGMENTS; k++) {
+        orbitPoint(idx, (k / SEGMENTS) * Math.PI * 2, a);
+        orbitPoint(idx, ((k + 1) / SEGMENTS) * Math.PI * 2, b);
+        pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+      }
+    });
+
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("aColor", new THREE.Float32BufferAttribute(col, 3));
+    return g;
+  }, []);
+
+  const uniforms = useMemo(() => {
+    const pulseSlots = [
+      new THREE.Vector4(0, 0, 0, -1000),
+      new THREE.Vector4(0, 0, 0, -1000),
+      new THREE.Vector4(0, 0, 0, -1000),
+    ];
+    const base = {
       uTime: { value: 0 },
-      uScale: { value: 1 },
-      uPointScale: { value: pointScale },
-      uPulses: {
-        value: [
-          new THREE.Vector4(0, 0, 0, -1000),
-          new THREE.Vector4(0, 0, 0, -1000),
-          new THREE.Vector4(0, 0, 0, -1000),
-        ],
-      },
+      uPulses: { value: pulseSlots },
       uAcc: { value: ORBITS.map(() => new THREE.Vector3(99, 99, 99)) },
       uAccCol: { value: ORBITS.map((o) => new THREE.Color(o.color)) },
       uPointer: { value: new THREE.Vector3(0, 0, 40) },
+      uPointScale: { value: pointScale },
       uDeep: { value: new THREE.Color("#1b4fb0") },
       uBright: { value: new THREE.Color("#e4eeff") },
-    }),
-    [pointScale]
-  );
+    };
+    return {
+      sharp: { ...base, uSizeMul: { value: 1 }, uGlow: { value: 0 } },
+      bloom: { ...base, uSizeMul: { value: 2.8 }, uGlow: { value: 1 } },
+      wire: { uTime: base.uTime, uPulses: base.uPulses },
+    };
+  }, [pointScale]);
 
-  /* A click anywhere in the hero sends another wave through the field. */
+  /* A click anywhere in the hero sends another front through the field. */
   useEffect(() => {
     if (still) return;
     const onDown = (e: PointerEvent) => {
@@ -258,48 +355,77 @@ function Field({
   }, [still, camera, size.width, size.height]);
 
   useFrame(({ clock, pointer, camera: cam }) => {
-    /* Write through the material: R3F owns the uniform map once mounted. */
-    const u = material.current?.uniforms;
-    if (!u) return;
+    /* Write through the materials: R3F owns the uniform maps once mounted. */
+    const maps = [sharp.current?.uniforms, bloom.current?.uniforms, wire.current?.uniforms];
+    if (!maps[0] || !maps[1] || !maps[2]) return;
 
-    const t = still ? 2.0 : clock.getElapsedTime();
-    u.uTime.value = t;
+    const t = still ? INTRO_HOLD : clock.getElapsedTime();
     now.current = t;
+    for (const m of maps) m!.uTime.value = t;
+
+    const gather = still ? 1 : gatherAt(t);
 
     /* Four bodies riding the orbits the particles snap onto. */
     for (let i = 0; i < 4; i++) {
       const o = ORBITS[i];
       const a = still ? o.phase : t * o.speed + o.phase;
-      const p = orbitPoint(i, a);
-      u.uAcc.value[i].copy(p);
+      const p = orbitPoint(i, a).multiplyScalar(gather);
+      maps[0]!.uAcc.value[i].copy(p);
+      maps[1]!.uAcc.value[i].copy(p);
       bodies.current[i]?.position.copy(p);
     }
 
     for (let i = 0; i < 3; i++) {
       const p = pulses.current[i];
-      u.uPulses.value[i].set(p?.x ?? 0, p?.y ?? 0, p?.z ?? 0, p ? p.t : -1000);
+      for (const m of maps) {
+        m!.uPulses?.value[i].set(p?.x ?? 0, p?.y ?? 0, p?.z ?? 0, p ? p.t : -1000);
+      }
     }
 
     if (!still) {
       const c = cam as THREE.PerspectiveCamera;
       const half = Math.tan((c.fov * Math.PI) / 360) * c.position.z;
-      u.uPointer.value.set(
-        pointer.x * half * (size.width / size.height),
-        pointer.y * half,
-        0
-      );
+      const px = pointer.x * half * (size.width / size.height);
+      const py = pointer.y * half;
+      maps[0]!.uPointer.value.set(px, py, 0);
+      maps[1]!.uPointer.value.set(px, py, 0);
       if (group.current) group.current.rotation.y = t * 0.038;
     }
   });
 
   return (
     <group ref={group}>
-      <points geometry={geometry} frustumCulled={false}>
+      {/* soft bloom underneath, sharp field on top */}
+      <points geometry={geometry} frustumCulled={false} renderOrder={0}>
         <shaderMaterial
-          ref={material}
-          uniforms={uniforms}
-          vertexShader={vertex}
-          fragmentShader={fragment}
+          ref={bloom}
+          uniforms={uniforms.bloom}
+          vertexShader={fieldVertex}
+          fragmentShader={fieldFragment}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+
+      <lineSegments geometry={wireGeometry} frustumCulled={false} renderOrder={1}>
+        <shaderMaterial
+          ref={wire}
+          uniforms={uniforms.wire}
+          vertexShader={wireVertex}
+          fragmentShader={wireFragment}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </lineSegments>
+
+      <points geometry={geometry} frustumCulled={false} renderOrder={2}>
+        <shaderMaterial
+          ref={sharp}
+          uniforms={uniforms.sharp}
+          vertexShader={fieldVertex}
+          fragmentShader={fieldFragment}
           transparent
           depthWrite={false}
           blending={THREE.AdditiveBlending}

@@ -64,20 +64,32 @@ state.
 
 ## The hero: "order, propagating"
 
-`components/three/HeroScene.tsx` is one `<points>` draw call of ~17k particles
-(9k on phones). Each particle carries two positions: a drifting home in a
-cloud, and an ordered target — a crystalline core inside the four orbits of
-the logo. A front expands outward every 5.6 seconds; behind it particles snap
-to their ordered position, hold, then dissolve back into drift. Clicking
-anywhere in the hero fires another front from that point (up to three at
-once). The four coloured bodies ride the same orbits the particles snap onto,
-and tint whatever is near them.
+`components/three/HeroScene.tsx` draws ~17k particles (9k on phones) twice —
+once sharp, once as a soft bloom underneath — plus a wireframe of the four
+orbits. Each particle carries two positions: a drifting home in a cloud, and
+an ordered target forming a crystalline core inside the four orbits of the
+logo.
+
+The cycle:
+
+- **On load** the field arrives scattered and already ordered, gathers inward
+  into the mark over ~2 seconds, holds, then releases into drift.
+- **Every 5.6 seconds** a front expands outward from the centre. Behind it
+  particles snap to their ordered position and the orbit wireframe ignites;
+  then it dissolves back into drift. Ordered points get *finer*, not larger —
+  chaos is soft and diffuse, order is precise.
+- **Clicking anywhere in the hero** fires another front from that point, up to
+  three at once.
+
+The four coloured bodies ride the same orbits the particles snap onto, and
+tint whatever is near them.
 
 All of it runs in the vertex shader — the only per-frame CPU work is four
 orbit positions and a handful of uniforms. Knobs worth knowing:
 
-- front speed and cadence: the `wave()` function and the `mod(uTime, 5.6)` call
-- how bright the drift is vs. the ordered state: the two alpha terms in the
-  fragment shader
+- timings: the `INTRO_*` and `CYCLE` constants at the top of the file
+- front speed and dwell: the `wave()` function
+- drift vs. ordered brightness: the `body` term in the field fragment shader
+- bloom strength: `uSizeMul` on the bloom material and its `body` term
 - size and placement on screen: the camera distance, and the canvas wrapper's
   inset classes in `components/sections/Hero.tsx`

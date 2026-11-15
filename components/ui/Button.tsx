@@ -7,7 +7,7 @@ const styles: Record<Variant, string> = {
   solid:
     "bg-paper text-ink hover:shadow-[0_16px_50px_-16px_rgba(238,242,251,.65)] hover:-translate-y-[1px]",
   outline:
-    "border border-line text-paper hover:border-blue-soft/70 hover:bg-blue/10 hover:-translate-y-[1px]",
+    "border border-line bg-ink/50 text-paper backdrop-blur-sm hover:border-blue-soft/70 hover:bg-blue/10 hover:-translate-y-[1px]",
   ghost: "text-muted hover:text-paper",
 };
 
