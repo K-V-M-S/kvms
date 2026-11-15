@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useState } from "react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { duration, ease, inViewOnce } from "@/lib/motion";
-import { PhilosophyFigure, rings } from "./PhilosophyFigure";
+import Threads from "@/components/vendor/reactbits/Threads";
+
+const tones = ["#1c7cf0", "#0fbf93", "#7b4fe8"];
 
 const tenets = [
   {
@@ -23,18 +24,32 @@ const tenets = [
 ];
 
 export function Philosophy() {
-  /* Hovering a tenet brings its own ring forward in the figure above. */
-  const [active, setActive] = useState<number | null>(null);
 
   return (
     <section className="relative isolate grain overflow-hidden border-t border-line py-28 lg:py-36">
+      {/* Threads runs behind the whole section; the scrims keep the copy
+          readable where it crosses the brighter strands. */}
+      <div aria-hidden className="absolute inset-0 -z-20 opacity-70">
+        <Threads
+          color="#2f6fd0"
+          accentColor="#7b4fe8"
+          amplitude={1.4}
+          distance={0.42}
+          lineCount={70}
+          speed={0.45}
+          thickness={0.55}
+          softness={1.5}
+          angle={18}
+          brightness={1.2}
+          enableMouseInteraction
+        />
+      </div>
       <div
         aria-hidden
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(70% 60% at 50% 30%, rgba(28,124,240,.14), transparent 70%)," +
-            "radial-gradient(50% 50% at 85% 80%, rgba(123,79,232,.14), transparent 70%)",
+            "radial-gradient(62% 55% at 50% 38%, rgba(4,6,14,.92), rgba(4,6,14,.55) 60%, transparent 78%)",
         }}
       />
 
@@ -55,12 +70,8 @@ export function Philosophy() {
           </p>
         </div>
 
-        <div className="relative mx-auto mt-14 max-w-xl">
-          <PhilosophyFigure active={active} />
-        </div>
-
         <motion.div
-          className="mt-6 grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3"
+          className="mt-6 grid gap-px overflow-hidden border border-line bg-line/70 backdrop-blur-md md:grid-cols-3"
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
           initial="hidden"
           whileInView="show"
@@ -69,9 +80,7 @@ export function Philosophy() {
           {tenets.map((t, i) => (
             <motion.div
               key={t.word}
-              onMouseEnter={() => setActive(i)}
-              onMouseLeave={() => setActive(null)}
-              className="bg-ink-2 p-8 transition-colors duration-500 hover:bg-ink-3 lg:p-10"
+              className="bg-ink-2/75 p-8 transition-colors duration-500 hover:bg-ink-3/80 lg:p-10"
               variants={{
                 hidden: { opacity: 0, y: 20 },
                 show: { opacity: 1, y: 0, transition: { duration: duration.slow, ease: ease.out } },
@@ -79,7 +88,7 @@ export function Philosophy() {
             >
               <p
                 className="font-display text-[26px] font-light tracking-[-0.02em]"
-                style={{ color: rings[i].color }}
+                style={{ color: tones[i] }}
               >
                 {t.word}
               </p>

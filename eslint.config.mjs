@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party code we vendor unchanged, so updates stay easy to diff.
+    "components/vendor/**",
   ]),
 ]);
 

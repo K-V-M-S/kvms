@@ -75,13 +75,33 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | three nested polygons sharing a centre, each turning at its own speed in its own direction; hovering a tenet brings its ring forward (`PhilosophyFigure.tsx`) |
+| Philosophy | React Bits "Threads" running full-bleed behind the section |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
 only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
 scroll-linked values are spring-smoothed rather than recomputed per frame in
 React; and the point field runs entirely in the vertex shader.
+
+## Third-party: React Bits
+
+`components/vendor/reactbits/Threads.tsx` is the "Threads" background from
+[React Bits](https://reactbits.dev), vendored unchanged with its licence
+alongside it. It needs no npm dependencies - it is raw WebGL2 - and it pauses
+itself when off screen or on a hidden tab.
+
+It is used behind the philosophy section on the home page and behind every
+page header, keyed to that page's accent.
+
+**Licence, worth knowing before this ships:** MIT + Commons Clause. Using it
+as part of a website, including commercially, is expressly granted. What the
+licence forbids is selling, sublicensing or redistributing the component
+itself - alone, bundled, or as a ported version. So this site is fine; turning
+the site into a template or starter kit for sale would not be. The full text
+sits next to the component in `components/vendor/reactbits/LICENSE.md`.
+
+ESLint ignores `components/vendor/**` so the file stays byte-identical to
+upstream and updates stay easy to diff.
 
 ## Pinned sections
 
@@ -222,13 +242,33 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | three nested polygons sharing a centre, each turning at its own speed in its own direction; hovering a tenet brings its ring forward (`PhilosophyFigure.tsx`) |
+| Philosophy | React Bits "Threads" running full-bleed behind the section |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
 only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
 scroll-linked values are spring-smoothed rather than recomputed per frame in
 React; and the point field runs entirely in the vertex shader.
+
+## Third-party: React Bits
+
+`components/vendor/reactbits/Threads.tsx` is the "Threads" background from
+[React Bits](https://reactbits.dev), vendored unchanged with its licence
+alongside it. It needs no npm dependencies - it is raw WebGL2 - and it pauses
+itself when off screen or on a hidden tab.
+
+It is used behind the philosophy section on the home page and behind every
+page header, keyed to that page's accent.
+
+**Licence, worth knowing before this ships:** MIT + Commons Clause. Using it
+as part of a website, including commercially, is expressly granted. What the
+licence forbids is selling, sublicensing or redistributing the component
+itself - alone, bundled, or as a ported version. So this site is fine; turning
+the site into a template or starter kit for sale would not be. The full text
+sits next to the component in `components/vendor/reactbits/LICENSE.md`.
+
+ESLint ignores `components/vendor/**` so the file stays byte-identical to
+upstream and updates stay easy to diff.
 
 ## Pinned sections
 
