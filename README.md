@@ -159,7 +159,8 @@ own cell, set in mono caps (`components/ui/SectionLabel.tsx`); each section
 picks one of the four accents.
 
 Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
-logo: deep ink background, with blue / teal / amber / violet as the four accents
+mark (`public/brand/kvmslabs-mark.webp`, transparent so it sits on the dark
+background without a tile): deep ink background, with blue / teal / amber / violet as the four accents
 (the four figures in the mark). Display type is Outfit, body is Figtree.
 
 Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes
@@ -333,7 +334,8 @@ scrolling is asked for per call instead (`window.scrollTo({ behavior:
 ## Design system
 
 Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
-logo: deep ink background, with blue / teal / amber / violet as the four accents
+mark (`public/brand/kvmslabs-mark.webp`, transparent so it sits on the dark
+background without a tile): deep ink background, with blue / teal / amber / violet as the four accents
 (the four figures in the mark). Display type is Outfit, body is Figtree.
 
 Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes

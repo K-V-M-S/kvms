@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     description: site.description,
   },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/brand/kvmslabs-logo.webp" },
+  icons: { icon: "/brand/kvmslabs-mark.webp" },
 };
 
 export default function RootLayout({
