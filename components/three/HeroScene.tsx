@@ -40,7 +40,7 @@ const vertex = /* glsl */ `
   uniform float uPixelRatio;  // gl_PointSize is in device pixels
 
   attribute float aSize;
-  attribute float aKind;   // 0 = shell, 1 = disc
+  attribute float aKind;   // 0 = shell, 1 = disc, 2 = ambient dust
   attribute float aRadius; // disc only: distance from the axis
   attribute float aSeed;
 
@@ -62,7 +62,7 @@ const vertex = /* glsl */ `
     vec3 pos = position;
 
     /* The disc shears: inner rings come round faster than outer ones. */
-    if (aKind > 0.5) {
+    if (aKind > 0.5 && aKind < 1.5) {
       float w = uTime * (0.055 / max(aRadius, 0.22));
       float s = sin(w), c = cos(w);
       pos = vec3(pos.x * c - pos.z * s, pos.y, pos.x * s + pos.z * c);
@@ -98,6 +98,7 @@ const fragment = /* glsl */ `
   uniform vec3  uShellLit;
   uniform vec3  uDiscInner;
   uniform vec3  uDiscOuter;
+  uniform vec3  uDust;
   uniform float uGlow;        // 0 = sharp pass, 1 = soft bloom pass
   uniform float uOpacity;
 
@@ -115,17 +116,19 @@ const fragment = /* glsl */ `
     float sharp = smoothstep(0.25, 0.0, d);
     float a = mix(sharp * sharp, sharp * sharp * sharp, uGlow);
 
+    float isDust = step(1.5, vKind);
+    float isDisc = vKind * (1.0 - isDust);
+
     vec3 shell = mix(uShellDim, uShellLit, vShade);
     /* The disc runs warm at the centre and cools toward the rim. */
     vec3 disc = mix(uDiscInner, uDiscOuter, smoothstep(0.3, 1.12, vRad));
-    vec3 col = mix(shell, disc, vKind);
+    vec3 col = mix(mix(shell, disc, isDisc), uDust, isDust);
     col = mix(col, vec3(1.0), vGlow * 0.2);
 
-    float body = mix(
-      (0.55 + vShade * 0.5) * (1.0 + vKind * 0.45) * (1.0 - vDepth * 0.34),
-      vGlow * 0.18 + 0.05,
-      uGlow
-    );
+    float lit = (0.55 + vShade * 0.5) * (1.0 + isDisc * 0.45) * (1.0 - vDepth * 0.34);
+    lit = mix(lit, 0.44 + vShade * 0.22, isDust);
+
+    float body = mix(lit, vGlow * 0.18 + 0.05, uGlow);
 
     gl_FragColor = vec4(col, a * body * uOpacity * (1.0 + vGlow * 0.3));
   }
@@ -138,6 +141,7 @@ function Field({
   shellRows,
   shellCols,
   discCount,
+  dustCount,
   pointScale,
   baseZ,
 }: {
@@ -145,6 +149,7 @@ function Field({
   shellRows: number;
   shellCols: number;
   discCount: number;
+  dustCount: number;
   pointScale: number;
   baseZ: number;
 }) {
@@ -162,7 +167,7 @@ function Field({
   const geometry = useMemo(() => {
     const rand = makeRandom(20261116);
     const shellCount = shellRows * shellCols;
-    const total = shellCount + discCount;
+    const total = shellCount + discCount + dustCount;
 
     const pos = new Float32Array(total * 3);
     const psize = new Float32Array(total);
@@ -203,6 +208,26 @@ function Field({
       i++;
     }
 
+    /* Ambient dust, out in the empty space around the globe. Kept clear of
+       the body itself so it reads as depth rather than noise. */
+    for (let k = 0; k < dustCount; k++) {
+      let x = 0, y = 0, z = 0;
+      for (let tries = 0; tries < 8; tries++) {
+        x = (rand() * 2 - 1) * 3.3;
+        y = (rand() * 2 - 1) * 2.1;
+        z = (rand() * 2 - 1) * 1.6;
+        if (x * x + y * y + z * z > 1.7 * 1.7) break;
+      }
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+      psize[i] = 0.5 + rand() * 0.95;
+      kind[i] = 2;
+      radius[i] = 0;
+      seed[i] = rand();
+      i++;
+    }
+
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("aSize", new THREE.BufferAttribute(psize, 1));
@@ -210,7 +235,7 @@ function Field({
     g.setAttribute("aRadius", new THREE.BufferAttribute(radius, 1));
     g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
     return g;
-  }, [shellRows, shellCols, discCount]);
+  }, [shellRows, shellCols, discCount, dustCount]);
 
   const uniforms = useMemo(() => {
     const base = {
@@ -229,6 +254,7 @@ function Field({
       uShellLit: { value: new THREE.Color("#e8f1ff") },
       uDiscInner: { value: new THREE.Color("#ffb152") },
       uDiscOuter: { value: new THREE.Color("#7b4fe8") },
+      uDust: { value: new THREE.Color("#a8c4f0") },
     };
     return {
       sharp: { ...base, uSizeMul: { value: 1 }, uGlow: { value: 0 }, uOpacity: { value: 1 } },
@@ -315,7 +341,7 @@ function Field({
         1.6,
         window.scrollY / Math.max(1, window.innerHeight)
       );
-      const targetYaw = t * 0.052 + lean.current.x * 0.1 + scroll * 2.1;
+      const targetYaw = lean.current.x * 0.1 + scroll * 2.1;
       const targetPitch = 0.3 - lean.current.y * 0.07;
 
       /* Dolly rather than scale, so perspective opens up as it comes forward
@@ -329,7 +355,7 @@ function Field({
       if (group.current) {
         group.current.rotation.y = spin.current.yaw;
         group.current.rotation.x = spin.current.pitch;
-        group.current.rotation.z = -0.24 + Math.sin(t * 0.18) * 0.03;
+        /* z stays put: the pose you land on is the pose it keeps. */
       }
     }
   });
@@ -384,6 +410,7 @@ export default function HeroScene() {
         shellRows={compact ? 54 : 76}
         shellCols={compact ? 110 : 158}
         discCount={compact ? 5000 : 9800}
+        dustCount={compact ? 800 : 1500}
         pointScale={compact ? 4.2 : 5.6}
       />
     </Canvas>
