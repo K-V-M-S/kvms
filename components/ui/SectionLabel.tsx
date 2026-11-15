@@ -27,7 +27,7 @@ export function SectionLabel({
   return (
     <div className={center ? "flex justify-center" : "flex"}>
       <motion.div
-        className="inline-flex items-stretch overflow-hidden rounded-[5px] border"
+        className="inline-flex items-stretch overflow-hidden border"
         style={{ borderColor: `${c}59` }}
         initial={{ opacity: 0, y: 8 }}
         whileInView={{ opacity: 1, y: 0 }}
