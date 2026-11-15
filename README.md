@@ -75,7 +75,7 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | React Bits "Particles" running full-bleed behind the section |
+| Philosophy | React Bits "DotField" - a dot grid that bulges under the pointer |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
@@ -85,16 +85,17 @@ React; and the point field runs entirely in the vertex shader.
 
 ## Third-party: React Bits
 
-`components/vendor/reactbits/Particles.tsx` is the "Particles" background from
+`components/vendor/reactbits/DotField.tsx` is the "DotField" background from
 [React Bits](https://reactbits.dev), vendored unchanged with its licence
-alongside it. It needs no npm dependencies - it is raw WebGL - and it pauses
-itself when off screen or on a hidden tab.
+alongside it. It needs no npm dependencies and pauses itself off screen.
 
-It was picked because it is the same visual family as the hero: fine luminous
-dots on dark, with twinkle, glow and depth falloff. It runs behind the
-philosophy section and behind every page header, with each page's palette
-carrying its own accent plus the hero's pale blue and a warm mote, so the
-whole site reads as one world.
+A quiet dot grid that bulges under the pointer, like a lens passing over it
+(`cursorRadius` and `bulgeStrength` control that). It runs behind the
+philosophy section and behind every page header, keyed to that page's accent.
+
+Only one field runs per page: the philosophy section takes `background={false}`
+on the vision page, where the header already carries one. Two stacked read as
+a single field spilling across the divider.
 
 **Licence, worth knowing before this ships:** MIT + Commons Clause. Using it
 as part of a website, including commercially, is expressly granted. What the
@@ -245,7 +246,7 @@ Where each library earns its place:
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
 | Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy | React Bits "Particles" running full-bleed behind the section |
+| Philosophy | React Bits "DotField" - a dot grid that bulges under the pointer |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
 
 Performance notes: everything animates `transform`, `opacity` and `filter`
@@ -255,16 +256,17 @@ React; and the point field runs entirely in the vertex shader.
 
 ## Third-party: React Bits
 
-`components/vendor/reactbits/Particles.tsx` is the "Particles" background from
+`components/vendor/reactbits/DotField.tsx` is the "DotField" background from
 [React Bits](https://reactbits.dev), vendored unchanged with its licence
-alongside it. It needs no npm dependencies - it is raw WebGL - and it pauses
-itself when off screen or on a hidden tab.
+alongside it. It needs no npm dependencies and pauses itself off screen.
 
-It was picked because it is the same visual family as the hero: fine luminous
-dots on dark, with twinkle, glow and depth falloff. It runs behind the
-philosophy section and behind every page header, with each page's palette
-carrying its own accent plus the hero's pale blue and a warm mote, so the
-whole site reads as one world.
+A quiet dot grid that bulges under the pointer, like a lens passing over it
+(`cursorRadius` and `bulgeStrength` control that). It runs behind the
+philosophy section and behind every page header, keyed to that page's accent.
+
+Only one field runs per page: the philosophy section takes `background={false}`
+on the vision page, where the header already carries one. Two stacked read as
+a single field spilling across the divider.
 
 **Licence, worth knowing before this ships:** MIT + Commons Clause. Using it
 as part of a website, including commercially, is expressly granted. What the

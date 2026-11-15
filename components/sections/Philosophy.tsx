@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { duration, ease, inViewOnce } from "@/lib/motion";
-import Particles from "@/components/vendor/reactbits/Particles";
+import DotField from "@/components/vendor/reactbits/DotField";
 
 const tones = ["#1c7cf0", "#0fbf93", "#7b4fe8"];
 
@@ -36,19 +36,20 @@ export function Philosophy({
       {/* The same dot field as the hero, so the page reads as one world. */}
       {background && (
       <div aria-hidden className="absolute inset-0 -z-20">
-        <Particles
-          particleColors={["#e8f1ff", "#5aa3ff", "#7b4fe8", "#f7941e"]}
-          particleCount={1600}
-          particleSpread={13}
-          particleBaseSize={86}
-          sizeRandomness={0.85}
-          speed={0.1}
-          cameraDistance={18}
-          glow={0.8}
-          twinkle={0.5}
-          moveParticlesOnHover
-          particleHoverFactor={0.7}
-          clickBurst={false}
+        <DotField
+          dotRadius={1.3}
+          dotSpacing={24}
+          gradientFrom="#1c7cf0"
+          gradientTo="#cbb6ff"
+          gradientAngle={120}
+          glowColor="#7b4fe8"
+          glowRadius={210}
+          glowIntensity={0.6}
+          cursorRadius={280}
+          bulgeStrength={0.85}
+          baseOpacity={0.45}
+          sparkle={false}
+          holdToZoom={false}
         />
       </div>
       )}
