@@ -85,6 +85,11 @@ React; and the point field runs entirely in the vertex shader.
 
 ## Design system
 
+Tokens live in `app/globals.css` under `@theme`. Section labels are small
+outlined badges — a filled chip carrying the brand dot, then the label in its
+own cell, set in mono caps (`components/ui/SectionLabel.tsx`); each section
+picks one of the four accents.
+
 Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
 logo: deep ink background, with blue / teal / amber / violet as the four accents
 (the four figures in the mark). Display type is Outfit, body is Figtree.
@@ -144,7 +149,9 @@ uniforms and nothing else. Knobs worth knowing:
 - ripple cadence, width and speed: `CYCLE` and the `ripple()` function
 - how strongly the ripple reads: the `vGlow` terms in the fragment shader (the
   white mix, the alpha boost) and the point-size boost in the vertex shader
-- colour: the four `u*` colour uniforms (shell dim/lit, disc inner/outer)
+- colour: the `u*` colour uniforms (shell dim/lit, disc inner/outer, dust).
+  The globe currently runs warm — ember through gold to a warm white — picking
+  up the orange figure in the mark
 
 Note: `gl_PointSize` is in device pixels, so it is multiplied by the renderer's
 pixel ratio — without that the dots render sub-pixel and the whole thing looks

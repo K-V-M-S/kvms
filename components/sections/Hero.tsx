@@ -69,9 +69,9 @@ export function Hero() {
         className="absolute inset-0 -z-20"
         style={{
           background:
-            "radial-gradient(50% 45% at 52% 44%, rgba(28,124,240,.16), transparent 70%)," +
-            "radial-gradient(38% 34% at 72% 62%, rgba(247,148,30,.10), transparent 70%)," +
-            "radial-gradient(42% 38% at 22% 30%, rgba(123,79,232,.10), transparent 70%)",
+            "radial-gradient(50% 45% at 52% 44%, rgba(247,148,30,.14), transparent 70%)," +
+            "radial-gradient(38% 34% at 72% 62%, rgba(226,96,15,.10), transparent 70%)," +
+            "radial-gradient(42% 38% at 22% 30%, rgba(28,124,240,.09), transparent 70%)",
         }}
       />
 

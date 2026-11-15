@@ -250,11 +250,11 @@ function Field({
       uPointer: { value: new THREE.Vector3(0, 0, 20) },
       uPointScale: { value: pointScale },
       uPixelRatio: { value: 1 },
-      uShellDim: { value: new THREE.Color("#3f79cc") },
-      uShellLit: { value: new THREE.Color("#e8f1ff") },
-      uDiscInner: { value: new THREE.Color("#ffb152") },
-      uDiscOuter: { value: new THREE.Color("#7b4fe8") },
-      uDust: { value: new THREE.Color("#a8c4f0") },
+      uShellDim: { value: new THREE.Color("#8a4512") },
+      uShellLit: { value: new THREE.Color("#fff0db") },
+      uDiscInner: { value: new THREE.Color("#ffc46b") },
+      uDiscOuter: { value: new THREE.Color("#e2600f") },
+      uDust: { value: new THREE.Color("#e8bc8c") },
     };
     return {
       sharp: { ...base, uSizeMul: { value: 1 }, uGlow: { value: 0 }, uOpacity: { value: 1 } },
@@ -407,10 +407,10 @@ export default function HeroScene() {
       <Field
         baseZ={baseZ}
         still={still}
-        shellRows={compact ? 54 : 76}
-        shellCols={compact ? 110 : 158}
-        discCount={compact ? 5000 : 9800}
-        dustCount={compact ? 800 : 1500}
+        shellRows={compact ? 48 : 66}
+        shellCols={compact ? 98 : 136}
+        discCount={compact ? 4200 : 8000}
+        dustCount={compact ? 700 : 1250}
         pointScale={compact ? 4.2 : 5.6}
       />
     </Canvas>
