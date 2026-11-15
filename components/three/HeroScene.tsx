@@ -151,6 +151,10 @@ function Field({
   const group = useRef<THREE.Group>(null);
   const pulses = useRef<Pulse[]>([]);
   const now = useRef(0);
+  /* Pointer position across the hero, -1..1. Read every frame, never stored in
+     React state, so moving the mouse costs no re-render. */
+  const lean = useRef({ x: 0, y: 0 });
+  const spin = useRef({ yaw: 0, pitch: 0.3 });
   const { size, camera } = useThree();
 
   const geometry = useMemo(() => {
@@ -230,6 +234,29 @@ function Field({
     };
   }, [pointScale]);
 
+  /* The globe answers the pointer: moving across the hero turns it, and the
+     canvas sits under the copy, so the listener goes on the hero element. */
+  useEffect(() => {
+    if (still) return;
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
+    if (!hero) return;
+    const onMove = (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect();
+      lean.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      lean.current.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    };
+    const onLeave = () => {
+      lean.current.x = 0;
+      lean.current.y = 0;
+    };
+    hero.addEventListener("pointermove", onMove, { passive: true });
+    hero.addEventListener("pointerleave", onLeave);
+    return () => {
+      hero.removeEventListener("pointermove", onMove);
+      hero.removeEventListener("pointerleave", onLeave);
+    };
+  }, [still]);
+
   /* Clicking anywhere in the hero starts a ripple from that point. */
   useEffect(() => {
     if (still) return;
@@ -252,7 +279,7 @@ function Field({
     return () => window.removeEventListener("pointerdown", onDown);
   }, [still, camera, size.width, size.height]);
 
-  useFrame(({ clock, pointer, camera: cam, gl }) => {
+  useFrame(({ clock, camera: cam, gl }, delta) => {
     const maps = [sharp.current?.uniforms, bloom.current?.uniforms];
     if (!maps[0] || !maps[1]) return;
 
@@ -273,14 +300,29 @@ function Field({
     if (!still) {
       const c = cam as THREE.PerspectiveCamera;
       const half = Math.tan((c.fov * Math.PI) / 360) * c.position.z;
-      const px = pointer.x * half * (size.width / size.height);
-      const py = pointer.y * half;
+      const px = lean.current.x * half * (size.width / size.height);
+      const py = -lean.current.y * half;
       for (const m of maps) m!.uPointer.value.set(px, py, 0);
 
+      /* Three things turn it: a slow drift of its own, the pointer, and how
+         far down the page you are. */
+      const scroll = Math.min(
+        1.6,
+        window.scrollY / Math.max(1, window.innerHeight)
+      );
+      const targetYaw = t * 0.052 + lean.current.x * 0.95 + scroll * 1.9;
+      const targetPitch = 0.3 - lean.current.y * 0.3;
+
+      /* Frame-rate independent damping, so it trails the pointer instead of
+         snapping to it. */
+      const k = 1 - Math.exp(-delta * 3.2);
+      spin.current.yaw += (targetYaw - spin.current.yaw) * k;
+      spin.current.pitch += (targetPitch - spin.current.pitch) * k;
+
       if (group.current) {
-        group.current.rotation.y = t * 0.052;
+        group.current.rotation.y = spin.current.yaw;
+        group.current.rotation.x = spin.current.pitch;
         group.current.rotation.z = -0.24 + Math.sin(t * 0.18) * 0.03;
-        group.current.rotation.x = 0.3 + pointer.y * 0.06;
       }
     }
   });

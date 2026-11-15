@@ -105,7 +105,13 @@ a soft bloom pass underneath):
   than outer ones, the way a real disc does — running warm amber at the centre
   and violet at the rim
 
-At rest it simply turns. A thin band of brightness crosses it every seven
+Three things turn it: a slow drift of its own, the pointer moving across the
+hero, and how far down the page you are — all damped in a frame-rate
+independent way, so it trails your hand rather than snapping to it. The
+pointer listener sits on the hero element, not the canvas, because the copy
+sits over the canvas and would otherwise swallow the events.
+
+A thin band of brightness crosses it every seven
 seconds, and clicking anywhere in the hero starts one from that point (up to
 three at once). The ripple only changes light, never position, so the form
 never breaks — and it is deliberately restrained: it leans the dots toward
@@ -120,6 +126,8 @@ uniforms and nothing else. Knobs worth knowing:
 - size and density: `shellRows` / `shellCols` / `discCount` / `pointScale` in
   the exported component, set separately for phones
 - framing: the camera distance, also set separately for phones
+- how much the pointer and scroll turn it: `targetYaw` / `targetPitch` in the
+  frame loop, and the damping constant beside them
 - ripple cadence, width and speed: `CYCLE` and the `ripple()` function
 - how strongly the ripple reads: the `vGlow` terms in the fragment shader (the
   white mix, the alpha boost) and the point-size boost in the vertex shader

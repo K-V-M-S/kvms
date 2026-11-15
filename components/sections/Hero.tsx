@@ -34,15 +34,17 @@ export function Hero() {
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
   const copyFade = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
   const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 1.14]);
-  const sceneFade = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
+  /* Holds full strength for the first part of the scroll so the turn it
+     picks up is actually visible, then clears out. */
+  const sceneFade = useTransform(scrollYProgress, [0, 0.28, 1], [1, 1, 0]);
 
   /* A little pointer lean, settled by a spring. */
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const sx = useSpring(px, spring.pointer);
   const sy = useSpring(py, spring.pointer);
-  const sceneX = useTransform(sx, [-0.5, 0.5], [18, -18]);
-  const sceneY = useTransform(sy, [-0.5, 0.5], [12, -12]);
+  const sceneX = useTransform(sx, [-0.5, 0.5], [8, -8]);
+  const sceneY = useTransform(sy, [-0.5, 0.5], [6, -6]);
 
   function trackPointer(e: React.PointerEvent<HTMLElement>) {
     if (reduce) return;
