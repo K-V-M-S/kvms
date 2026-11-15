@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "motion/react";
 
@@ -14,7 +14,7 @@ import { useReducedMotion } from "motion/react";
  *     rim the way a real disc does
  *
  * At rest it simply turns. A ripple of brightness crosses it every few seconds,
- * and on click one starts from where you clicked — light only, so the form
+ * and on click one starts from where you clicked. Light only, so the form
  * never breaks.
  * ------------------------------------------------------------------------- */
 
@@ -398,17 +398,34 @@ function Field({
 export default function HeroScene() {
   const reduce = useReducedMotion();
   const still = !!reduce;
+  const host = useRef<HTMLDivElement>(null);
+
+  /* The field is ~22k points a frame. Once the hero has scrolled away there is
+     nothing to look at, so stop drawing it, otherwise it competes with the
+     rest of the page for every frame and scrolling feels heavy. */
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = host.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { rootMargin: "100px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const compact =
     typeof window !== "undefined" &&
     window.matchMedia("(max-width: 768px)").matches;
   const baseZ = compact ? 4.3 : 3.6;
 
   return (
+    <div ref={host} className="h-full w-full">
     <Canvas
       dpr={[1, compact ? 2 : 2]}
       camera={{ position: [0, 0, baseZ], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      frameloop={still ? "demand" : "always"}
+      frameloop={still || !onScreen ? "never" : "always"}
       aria-hidden
     >
       <Field
@@ -421,5 +438,6 @@ export default function HeroScene() {
         pointScale={compact ? 4.2 : 5.6}
       />
     </Canvas>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ import { Rise } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "Our products",
   description:
-    "Software from KVMSLabs — each product solving one problem well, on a shared foundation of security, intelligence and interoperability.",
+    "Software from KVMSLabs. Each product solves one problem well, on a shared foundation of security, intelligence and interoperability.",
 };
 
 export default function ProductsIndex() {
@@ -19,7 +19,7 @@ export default function ProductsIndex() {
       <PageHeader
         label="Our products"
         lines={["Software built to", "earn its place."]}
-        intro="Every product here began with a problem worth solving. They share a foundation — secure by design, intelligent where it matters, built to work with the systems you already have — and each one stands on its own."
+        intro="Every product here began with a problem worth solving. They share a foundation: secure by design, intelligent where it matters, built to work with the systems you already have. And each one stands on its own."
         tone="teal"
       />
 

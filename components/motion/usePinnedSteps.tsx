@@ -1,13 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { useMotionValueEvent, useScroll } from "motion/react";
 
 /* ----------------------------------------------------------------------------
  * Pinned steps
@@ -71,41 +65,4 @@ export function usePinnedSteps(count: number, stepVh = 55) {
   };
 
   return { index, goTo, progress: scrollYProgress, wrapperProps, stickyProps };
-}
-
-/* The measure: one hairline that fills as you move through the section, with
-   the step count at either end. A pinned section needs to say how much is
-   left, but it does not need a widget to do it. */
-export function StepRail({
-  progress,
-  count,
-  index,
-  tone,
-}: {
-  progress: MotionValue<number>;
-  count: number;
-  index: number;
-  tone: string;
-}) {
-  const fill = useTransform(progress, (v) => Math.min(1, Math.max(0, v)));
-
-  return (
-    <div className="mt-10 hidden items-center gap-3.5 lg:flex">
-      <span
-        className="font-mono text-[11px] tabular-nums tracking-[0.16em]"
-        style={{ color: tone }}
-      >
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <span className="relative block h-px w-[168px] bg-line">
-        <motion.span
-          className="absolute inset-y-0 left-0 w-full origin-left"
-          style={{ background: tone, scaleX: fill }}
-        />
-      </span>
-      <span className="font-mono text-[11px] tabular-nums tracking-[0.16em] text-muted/70">
-        {String(count).padStart(2, "0")}
-      </span>
-    </div>
-  );
 }

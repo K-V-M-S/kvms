@@ -10,9 +10,9 @@ import { accentHex } from "@/lib/products";
 import { draw, duration, ease, spring } from "@/lib/motion";
 
 /* Each product gets its own visual language and its own way of arriving:
- *   orbit   — rings draw, then bodies take their places
- *   stream  — channels draw left to right, then traffic starts
- *   lattice — nodes land in sequence, then the links connect them
+ *   orbit   : rings draw, then bodies take their places
+ *   stream  : channels draw left to right, then traffic starts
+ *   lattice : nodes land in sequence, then the links connect them
  *
  * The frame tilts under the pointer so the whole thing has depth. A real
  * screenshot, once one exists, replaces the abstract art and keeps the frame. */
@@ -100,7 +100,7 @@ export function ProductVisual({ product }: { product: Product }) {
 
       {!shot && (
         <figcaption className="mt-3 text-[12.5px] text-muted/70">
-          Visual placeholder — drops out as soon as a product screenshot is added.
+          Visual placeholder. It drops out as soon as a product screenshot is added.
         </figcaption>
       )}
     </figure>

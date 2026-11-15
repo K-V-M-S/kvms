@@ -38,7 +38,7 @@ export function FinalCTA() {
               className="measure-tight text-[17px] leading-[1.7] text-muted"
             >
               Let&rsquo;s turn meaningful ideas into powerful technology. Tell
-              us what you are trying to solve — we will tell you honestly
+              us what you are trying to solve. We will tell you honestly
               whether we are the right people to build it.
             </motion.p>
             <motion.div

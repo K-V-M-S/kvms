@@ -8,10 +8,10 @@ import { Rise } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "KVMSLabs is a software company building technology with purpose — intelligent, secure and human-centric systems for businesses, institutions and communities.",
+    "KVMSLabs is a software company building technology with purpose: intelligent, secure and human-centric systems for businesses, institutions and communities.",
 };
 
-/* EDIT — replace with the real company history, team and milestones. */
+/* EDIT: replace with the real company history, team and milestones. */
 const story = [
   {
     heading: "Why we exist",
@@ -23,7 +23,7 @@ const story = [
   },
   {
     heading: "What we are working toward",
-    body: "A set of products that share one foundation and work better together than apart — intelligent, interoperable, and owned by the people who run them.",
+    body: "A set of products that share one foundation and work better together than apart: intelligent, interoperable, and owned by the people who run them.",
   },
 ];
 
@@ -33,7 +33,7 @@ export default function AboutPage() {
       <PageHeader
         label="About us"
         lines={["A software company", "with a point of view."]}
-        intro="KVMSLabs builds innovative software that solves real problems, simplifies people's lives, empowers businesses and contributes something back. We believe technology should not simply exist to make businesses more efficient — it should create meaningful value for everyone."
+        intro="KVMSLabs builds innovative software that solves real problems, simplifies people's lives, empowers businesses and contributes something back. We believe technology should not simply exist to make businesses more efficient. It should create meaningful value for everyone."
       />
 
       <section className="border-b border-line py-24 lg:py-32">

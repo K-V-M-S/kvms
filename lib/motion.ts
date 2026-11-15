@@ -74,7 +74,7 @@ export const lift: Variants = {
   show: { y: "0%", transition: { duration: duration.cinematic, ease: ease.out } },
 };
 
-/** Comes forward out of depth — for visuals, not text. */
+/** Comes forward out of depth: for visuals, not text. */
 export const emerge: Variants = {
   hidden: { opacity: 0, scale: 0.94, filter: "blur(10px)" },
   show: {

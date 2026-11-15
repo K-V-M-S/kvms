@@ -29,7 +29,7 @@ const principles = [
   {
     icon: HeartHandshake,
     title: "Human-centric engineering",
-    body: "We design around the person doing the work — their constraints, their vocabulary, their day.",
+    body: "We design around the person doing the work: their constraints, their vocabulary, their day.",
     tone: "#f7941e",
   },
   {

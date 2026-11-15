@@ -33,7 +33,7 @@ lib/
 Everything about a product lives in one entry in `lib/products.ts`. Copy an
 existing entry, change the fields marked `EDIT`, and set `placeholder: false`.
 The home showcase, the index page, the footer links and `/products/<slug>`
-all pick it up — no other file changes.
+all pick it up - no other file changes.
 
 To use real screenshots, drop them in `public/products/<slug>/` and list them
 in the entry's `shots` array. Any product with a screenshot shows it inside the
@@ -41,22 +41,22 @@ device frame instead of the abstract animated visual.
 
 ## Still to fill in
 
-These carry deliberate placeholder copy — no capability, metric or claim has
+These carry deliberate placeholder copy - no capability, metric or claim has
 been invented:
 
-- `lib/products.ts` — all three products (names, descriptions, capabilities,
+- `lib/products.ts` - all three products (names, descriptions, capabilities,
   use cases, steps, screenshots).
-- `lib/site.ts` — email, phone, address, social URLs, production domain.
-- `app/legal/privacy` and `app/legal/terms` — need your legal counsel.
-- `app/about/page.tsx` — the `story` array (history, team, milestones).
-- `components/sections/ContactForm.tsx` — currently composes a `mailto:`;
+- `lib/site.ts` - email, phone, address, social URLs, production domain.
+- `app/legal/privacy` and `app/legal/terms` - need your legal counsel.
+- `app/about/page.tsx` - the `story` array (history, team, milestones).
+- `components/sections/ContactForm.tsx` - currently composes a `mailto:`;
   swap `handleSubmit` for a POST to your endpoint when one exists.
 
 ## Animation system
 
 Motion for React (`motion`) does the choreography; Animate UI
 (`@animate-ui/react`) supplies the animated primitives that would otherwise be
-hand-rolled. The shared vocabulary lives in `lib/motion.ts` — four curves, four
+hand-rolled. The shared vocabulary lives in `lib/motion.ts` - four curves, four
 springs, and the variants (`rise`, `lift`, `emerge`, `wipe`, `draw`) that every
 section composes from, so the whole site moves as one hand.
 
@@ -69,7 +69,7 @@ Where each library earns its place:
 | Where | What |
 | --- | --- |
 | Hero | word-by-word masked headline, `SplittingText` for the supporting line, spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
-| Product showcase | per-product scroll scenes — spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
+| Product showcase | per-product scroll scenes - spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
 | Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
 | Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
@@ -86,7 +86,7 @@ React; and the point field runs entirely in the vertex shader.
 ## Pinned sections
 
 "Who we are" and "Solutions" hold still while you scroll past them and step
-through their content — `components/motion/usePinnedSteps.tsx`.
+through their content - `components/motion/usePinnedSteps.tsx`.
 
 Scroll position is the only source of truth. The page is never scroll-jacked
 or re-timed; the hook just reads how far through the section you are and maps
@@ -101,12 +101,17 @@ instead.
 
 Pinning is desktop-only and is skipped under reduced motion; on phones both
 sections lay out normally and stay tappable. Scroll budget per step is the
-second argument to `usePinnedSteps`.
+second argument to `usePinnedSteps` - keep it short, or the page feels stuck.
+
+The hero canvas stops drawing once it scrolls off screen (an
+IntersectionObserver flips the R3F `frameloop` to `never`). Without that it
+keeps rendering ~22k points every frame for the whole page, and scrolling
+anywhere feels heavy.
 
 ## Design system
 
 Tokens live in `app/globals.css` under `@theme`. Section labels are small
-outlined badges — a filled chip carrying the brand dot, then the label in its
+outlined badges - a filled chip carrying the brand dot, then the label in its
 own cell, set in mono caps (`components/ui/SectionLabel.tsx`); each section
 picks one of the four accents.
 
@@ -126,22 +131,22 @@ a soft bloom pass underneath):
 
 - a lat/long grid shell (~12k points on desktop), which reads as rings of light
   and is naturally denser toward the rim
-- an equatorial disc (~10k points, open at the centre) that shears — inner rings come round faster
-  than outer ones, the way a real disc does — running warm amber at the centre
+- an equatorial disc (~10k points, open at the centre) that shears - inner rings come round faster
+  than outer ones, the way a real disc does - running warm amber at the centre
   and violet at the rim
 
-It holds the pose it loads on — nothing drifts it out of position. The pointer
+It holds the pose it loads on - nothing drifts it out of position. The pointer
 only leans it a little, a few degrees plus a small drift of the whole canvas.
 Scrolling is what moves it: the globe turns, and the camera dollies toward it,
 so it comes forward as you read past. The disc keeps shearing throughout, so
 the object is alive without the framing ever changing on its own.
 
-A third population — about 1.5k dim points scattered through the empty space
-around the globe, kept clear of the body itself — gives the hero depth instead
+A third population - about 1.5k dim points scattered through the empty space
+around the globe, kept clear of the body itself - gives the hero depth instead
 of flat black in the corners. Everything is damped in a frame-rate independent
 way, so it trails rather than snaps.
 
-The zoom is a camera dolly, not a CSS scale — perspective opens up as it comes
+The zoom is a camera dolly, not a CSS scale - perspective opens up as it comes
 forward and the points stay crisp instead of being resampled. The pointer
 listener sits on the hero element, not the canvas, because the copy sits over
 the canvas and would otherwise swallow the events.
@@ -149,11 +154,11 @@ the canvas and would otherwise swallow the events.
 A thin band of brightness crosses it every seven
 seconds, and clicking anywhere in the hero starts one from that point (up to
 three at once). The ripple only changes light, never position, so the form
-never breaks — and it is deliberately restrained: it leans the dots toward
+never breaks - and it is deliberately restrained: it leans the dots toward
 white rather than washing them out.
 
 The words sit along the bottom edge, small enough to read as a caption to the
-object rather than compete with it — the object gets the whole frame.
+object rather than compete with it - the object gets the whole frame.
 
 All motion is in the vertex shader; per frame the CPU writes a handful of
 uniforms and nothing else. Knobs worth knowing:
@@ -170,31 +175,31 @@ uniforms and nothing else. Knobs worth knowing:
 - how strongly the ripple reads: the `vGlow` terms in the fragment shader (the
   white mix, the alpha boost) and the point-size boost in the vertex shader
 - colour: the `u*` colour uniforms (shell dim/lit, disc inner/outer, dust).
-  The globe currently runs warm — ember through gold to a warm white — picking
+  The globe currently runs warm - ember through gold to a warm white - picking
   up the orange figure in the mark
 
 Note: `gl_PointSize` is in device pixels, so it is multiplied by the renderer's
-pixel ratio — without that the dots render sub-pixel and the whole thing looks
+pixel ratio - without that the dots render sub-pixel and the whole thing looks
 washed out on retina screens.
 
 ## Still to fill in
 
-These carry deliberate placeholder copy — no capability, metric or claim has
+These carry deliberate placeholder copy - no capability, metric or claim has
 been invented:
 
-- `lib/products.ts` — all three products (names, descriptions, capabilities,
+- `lib/products.ts` - all three products (names, descriptions, capabilities,
   use cases, steps, screenshots).
-- `lib/site.ts` — email, phone, address, social URLs, production domain.
-- `app/legal/privacy` and `app/legal/terms` — need your legal counsel.
-- `app/about/page.tsx` — the `story` array (history, team, milestones).
-- `components/sections/ContactForm.tsx` — currently composes a `mailto:`;
+- `lib/site.ts` - email, phone, address, social URLs, production domain.
+- `app/legal/privacy` and `app/legal/terms` - need your legal counsel.
+- `app/about/page.tsx` - the `story` array (history, team, milestones).
+- `components/sections/ContactForm.tsx` - currently composes a `mailto:`;
   swap `handleSubmit` for a POST to your endpoint when one exists.
 
 ## Animation system
 
 Motion for React (`motion`) does the choreography; Animate UI
 (`@animate-ui/react`) supplies the animated primitives that would otherwise be
-hand-rolled. The shared vocabulary lives in `lib/motion.ts` — four curves, four
+hand-rolled. The shared vocabulary lives in `lib/motion.ts` - four curves, four
 springs, and the variants (`rise`, `lift`, `emerge`, `wipe`, `draw`) that every
 section composes from, so the whole site moves as one hand.
 
@@ -207,7 +212,7 @@ Where each library earns its place:
 | Where | What |
 | --- | --- |
 | Hero | word-by-word masked headline, `SplittingText` for the supporting line, spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
-| Product showcase | per-product scroll scenes — spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
+| Product showcase | per-product scroll scenes - spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
 | Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
 | Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
 | Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
@@ -224,7 +229,7 @@ React; and the point field runs entirely in the vertex shader.
 ## Pinned sections
 
 "Who we are" and "Solutions" hold still while you scroll past them and step
-through their content — `components/motion/usePinnedSteps.tsx`.
+through their content - `components/motion/usePinnedSteps.tsx`.
 
 Scroll position is the only source of truth. The page is never scroll-jacked
 or re-timed; the hook just reads how far through the section you are and maps
@@ -239,7 +244,12 @@ instead.
 
 Pinning is desktop-only and is skipped under reduced motion; on phones both
 sections lay out normally and stay tappable. Scroll budget per step is the
-second argument to `usePinnedSteps`.
+second argument to `usePinnedSteps` - keep it short, or the page feels stuck.
+
+The hero canvas stops drawing once it scrolls off screen (an
+IntersectionObserver flips the R3F `frameloop` to `never`). Without that it
+keeps rendering ~22k points every frame for the whole page, and scrolling
+anywhere feels heavy.
 
 ## Design system
 
@@ -253,8 +263,8 @@ state.
 
 ## The hero: "order, propagating"
 
-`components/three/HeroScene.tsx` draws ~17k particles (9k on phones) twice —
-once sharp, once as a soft bloom underneath — plus a wireframe of the four
+`components/three/HeroScene.tsx` draws ~17k particles (9k on phones) twice -
+once sharp, once as a soft bloom underneath - plus a wireframe of the four
 orbits. Each particle carries two positions: a drifting home in a cloud, and
 an ordered target forming a crystalline core inside the four orbits of the
 logo.
@@ -265,7 +275,7 @@ The cycle:
   into the mark over ~2 seconds, holds, then releases into drift.
 - **Every 5.6 seconds** a front expands outward from the centre. Behind it
   particles snap to their ordered position and the orbit wireframe ignites;
-  then it dissolves back into drift. Ordered points get *finer*, not larger —
+  then it dissolves back into drift. Ordered points get *finer*, not larger -
   chaos is soft and diffuse, order is precise.
 - **Clicking anywhere in the hero** fires another front from that point, up to
   three at once.
@@ -273,7 +283,7 @@ The cycle:
 The four coloured bodies ride the same orbits the particles snap onto, and
 tint whatever is near them.
 
-All of it runs in the vertex shader — the only per-frame CPU work is four
+All of it runs in the vertex shader - the only per-frame CPU work is four
 orbit positions and a handful of uniforms. Knobs worth knowing:
 
 - timings: the `INTRO_*` and `CYCLE` constants at the top of the file

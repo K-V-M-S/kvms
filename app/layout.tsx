@@ -23,8 +23,8 @@ const figtree = Figtree({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Technology that moves humanity forward`,
-    template: `%s — ${site.name}`,
+    default: `${site.name}: Technology that moves humanity forward`,
+    template: `%s | ${site.name}`,
   },
   description: site.description,
   keywords: [
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     type: "website",
     url: site.url,
     siteName: site.name,
-    title: `${site.name} — Technology that moves humanity forward`,
+    title: `${site.name}: Technology that moves humanity forward`,
     description: site.description,
   },
   twitter: { card: "summary_large_image" },

@@ -10,7 +10,7 @@ import {
 } from "@animate-ui/react/primitives/radix-ui/accordion";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { StepRail, usePinnedSteps } from "@/components/motion/usePinnedSteps";
+import { usePinnedSteps } from "@/components/motion/usePinnedSteps";
 import { duration, ease, inViewOnce, spring } from "@/lib/motion";
 
 const commitments = [
@@ -45,9 +45,9 @@ const commitments = [
  * one at a time. On a phone it is an ordinary accordion you tap through. */
 
 export function Purpose() {
-  const { index, goTo, progress, wrapperProps, stickyProps } = usePinnedSteps(
+  const { index, goTo, wrapperProps, stickyProps } = usePinnedSteps(
     commitments.length,
-    52
+    34
   );
 
   return (
@@ -67,18 +67,11 @@ export function Purpose() {
               transition={{ duration: duration.slow, delay: 0.3, ease: ease.out }}
               className="measure-tight mt-6 text-[16.5px] leading-[1.7] text-muted"
             >
-              KVMSLabs is a software company working on problems that matter —
+              KVMSLabs is a software company working on problems that matter,
               for businesses, institutions, communities and the people inside
               them. We believe technology earns its place by making something
               genuinely better, not merely faster.
             </motion.p>
-
-            <StepRail
-              progress={progress}
-              count={commitments.length}
-              index={index}
-              tone={commitments[index].tone}
-            />
           </div>
 
           <AccordionRoot

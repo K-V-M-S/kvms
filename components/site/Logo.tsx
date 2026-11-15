@@ -6,7 +6,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <Link
       href="/"
       className="group flex items-center gap-3"
-      aria-label="KVMSLabs — home"
+      aria-label="KVMSLabs: home"
     >
       <Image
         src="/brand/kvmslabs-logo.webp"

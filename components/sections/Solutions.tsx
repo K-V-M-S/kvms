@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { StepRail, usePinnedSteps } from "@/components/motion/usePinnedSteps";
+import { usePinnedSteps } from "@/components/motion/usePinnedSteps";
 import { duration, ease, spring } from "@/lib/motion";
 
 type Sector = {
@@ -52,7 +52,7 @@ const sectors: Sector[] = [
     problem:
       "Growing businesses pay for a dozen tools and still do the important work by hand.",
     value:
-      "We replace the manual work between tools with software that fits how the business actually runs — small enough to adopt, strong enough to rely on.",
+      "We replace the manual work between tools with software that fits how the business actually runs: small enough to adopt, strong enough to rely on.",
     points: ["Less manual handling", "Adoptable in weeks", "Priced to be reachable"],
     tone: "#0fbf93",
   },
@@ -74,7 +74,7 @@ const sectors: Sector[] = [
     problem:
       "Institutions want to use modern technology without surrendering student data or locking themselves into one vendor.",
     value:
-      "We build open, teachable systems — software that institutions can understand, extend and keep, and that students can learn from.",
+      "We build open, teachable systems: software that institutions can understand, extend and keep, and that students can learn from.",
     points: ["Open and extensible", "Student data stays home", "No vendor lock-in"],
     tone: "#7b4fe8",
   },
@@ -92,13 +92,13 @@ const sectors: Sector[] = [
 ];
 
 /* A shared highlight slides between sectors rather than each row lighting up
- * on its own — one object moving, so the eye tracks it. The panel measures and
+ * on its own: one object moving, so the eye tracks it. The panel measures and
  * animates its own height as the content changes. */
 
 export function Solutions() {
-  const { index, goTo, progress, wrapperProps, stickyProps } = usePinnedSteps(
+  const { index, goTo, wrapperProps, stickyProps } = usePinnedSteps(
     sectors.length,
-    48
+    32
   );
   const active = sectors[index];
 
@@ -118,12 +118,6 @@ export function Solutions() {
               className="display-md mt-6 text-[clamp(34px,5vw,62px)] text-paper"
             />
           </div>
-          <StepRail
-            progress={progress}
-            count={sectors.length}
-            index={index}
-            tone={active.tone}
-          />
         </div>
 
         <Tabs
@@ -131,7 +125,7 @@ export function Solutions() {
           orientation="vertical"
           className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-16"
         >
-          <TabsList className="flex flex-col">
+          <TabsList className="flex flex-col lg:h-full">
             <TabsHighlight
               className="rounded-lg bg-ink-2"
               transition={{ ...spring.soft, stiffness: 260 }}
@@ -139,11 +133,15 @@ export function Solutions() {
               {sectors.map((sec, i) => {
                 const Icon = sec.icon;
                 return (
-                  <TabsHighlightItem key={sec.key} value={sec.key} className="w-full">
+                  <TabsHighlightItem
+                    key={sec.key}
+                    value={sec.key}
+                    className="w-full lg:flex-1"
+                  >
                     <TabsTrigger
                       value={sec.key}
                       onClick={() => goTo(i)}
-                      className="group flex w-full items-center gap-4 border-b border-line px-3 py-5 text-left"
+                      className="group flex w-full items-center gap-4 border-b border-line px-3 py-5 text-left lg:h-full"
                     >
                       <Icon
                         size={19}
@@ -172,7 +170,7 @@ export function Solutions() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: duration.base, ease: ease.out }}
-                  className="panel relative overflow-hidden rounded-xl p-8 lg:p-10"
+                  className="panel relative flex h-full flex-col overflow-hidden rounded-xl p-8 lg:min-h-[27rem] lg:p-10"
                 >
                   <motion.div
                     aria-hidden
@@ -191,7 +189,7 @@ export function Solutions() {
                     {s.value}
                   </p>
                   <motion.ul
-                    className="mt-9 flex flex-wrap gap-2"
+                    className="mt-9 flex flex-wrap gap-1.5 lg:mt-auto lg:pt-9"
                     variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } } }}
                     initial="hidden"
                     animate="show"
@@ -203,7 +201,7 @@ export function Solutions() {
                           hidden: { opacity: 0, y: 8, scale: 0.96 },
                           show: { opacity: 1, y: 0, scale: 1, transition: spring.soft },
                         }}
-                        className="rounded-full border border-line px-4 py-2 text-[13.5px] text-muted"
+                        className="whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-[12px] text-muted"
                       >
                         {p}
                       </motion.li>

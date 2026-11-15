@@ -45,7 +45,7 @@ export function RevealItem({
   );
 }
 
-/** Standalone rise — for one-off elements with no group around them. */
+/** Standalone rise, for one-off elements with no group around them. */
 export function Rise({
   children,
   delay = 0,

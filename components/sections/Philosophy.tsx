@@ -20,11 +20,11 @@ const tenets = [
   {
     word: "Intelligence",
     tone: "#7b4fe8",
-    body: "Understanding, applied. Intelligence is only worth building when it changes an outcome for someone — a faster answer, a safer decision, a door that opens.",
+    body: "Understanding, applied. Intelligence is only worth building when it changes an outcome for someone: a faster answer, a safer decision, a door that opens.",
   },
 ];
 
-/* Three clusters, one shared web — the shape of the idea. */
+/* Three clusters, one shared web: the shape of the idea. */
 const nodes = [
   { x: 120, y: 90, r: 5, c: "#1c7cf0" },
   { x: 60, y: 160, r: 3, c: "#1c7cf0" },
