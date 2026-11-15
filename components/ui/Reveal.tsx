@@ -1,31 +1,68 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { motion } from "motion/react";
+import type { ReactNode } from "react";
+import { inViewOnce, rise, stagger } from "@/lib/motion";
 
+/** A group whose children arrive in sequence. Children opt in with
+ *  `<RevealItem>`; anything else just fades with the group. */
 export function Reveal({
   children,
   delay = 0,
-  y = 18,
+  gap = 0.08,
   className,
 }: {
   children: ReactNode;
   delay?: number;
-  y?: number;
+  gap?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
-  const show = reduce || inView;
-
   return (
     <motion.div
-      ref={ref}
       className={className}
-      initial={reduce ? undefined : { opacity: 0, y }}
-      animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+      variants={stagger(gap, delay)}
+      initial="hidden"
+      whileInView="show"
+      viewport={inViewOnce}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** A single step inside a `Reveal`. */
+export function RevealItem({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div className={className} variants={rise}>
+      {children}
+    </motion.div>
+  );
+}
+
+/** Standalone rise — for one-off elements with no group around them. */
+export function Rise({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      variants={rise}
+      initial="hidden"
+      whileInView="show"
+      viewport={inViewOnce}
+      transition={{ delay }}
     >
       {children}
     </motion.div>

@@ -5,7 +5,7 @@ import { products, accentHex } from "@/lib/products";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { ProductVisual } from "@/components/sections/ProductVisual";
 import { FinalCTA } from "@/components/sections/FinalCTA";
-import { Reveal } from "@/components/ui/Reveal";
+import { Rise } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Our products",
@@ -26,7 +26,7 @@ export default function ProductsIndex() {
       <section className="shell py-20 lg:py-28">
         <div className="grid gap-14 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-20">
           {products.map((p, i) => (
-            <Reveal key={p.slug} delay={(i % 2) * 0.1}>
+            <Rise key={p.slug} delay={(i % 2) * 0.1}>
               <article className="group flex h-full flex-col">
                 <Link href={`/products/${p.slug}`} className="block">
                   <ProductVisual product={p} />
@@ -54,7 +54,7 @@ export default function ProductsIndex() {
                   </Link>
                 </div>
               </article>
-            </Reveal>
+            </Rise>
           ))}
         </div>
       </section>

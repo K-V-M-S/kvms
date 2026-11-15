@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/sections/PageHeader";
 import { Purpose } from "@/components/sections/Purpose";
 import { Principles } from "@/components/sections/Principles";
 import { FinalCTA } from "@/components/sections/FinalCTA";
-import { Reveal } from "@/components/ui/Reveal";
+import { Rise } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -39,14 +39,14 @@ export default function AboutPage() {
       <section className="border-b border-line py-24 lg:py-32">
         <div className="shell grid gap-14 lg:grid-cols-3 lg:gap-12">
           {story.map((s, i) => (
-            <Reveal key={s.heading} delay={i * 0.08}>
+            <Rise key={s.heading} delay={i * 0.08}>
               <h2 className="font-display text-[26px] font-light tracking-[-0.025em] text-paper">
                 {s.heading}
               </h2>
               <p className="mt-5 text-[16px] leading-[1.75] text-muted">
                 {s.body}
               </p>
-            </Reveal>
+            </Rise>
           ))}
         </div>
       </section>

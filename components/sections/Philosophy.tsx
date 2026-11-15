@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useRef } from "react";
-import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { draw, duration, ease, inViewOnce, spring } from "@/lib/motion";
 
 const tenets = [
   {
@@ -44,10 +45,9 @@ const links: [number, number][] = [
 ];
 
 export function Philosophy() {
-  const reduce = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
   const inView = useInView(svgRef, { once: true, amount: 0.2 });
-  const show = reduce || inView;
+  const show = inView;
 
   return (
     <section className="relative isolate grain overflow-hidden border-t border-line py-28 lg:py-36">
@@ -66,7 +66,7 @@ export function Philosophy() {
           <SectionLabel tone="violet" center>
             Our philosophy
           </SectionLabel>
-          <AnimatedHeading
+          <Heading
             lines={["Intelligence that empowers.", "Technology that connects."]}
             className="display-md mt-6 text-[clamp(30px,4.6vw,56px)] text-paper"
           />
@@ -80,7 +80,11 @@ export function Philosophy() {
 
         {/* The web */}
         <div className="relative mx-auto mt-16 max-w-5xl">
-          <svg ref={svgRef} viewBox="0 0 820 240" className="w-full" role="img" aria-label="Three connected clusters representing sovereign, symbiotic and intelligent systems">
+          <motion.svg
+            ref={svgRef}
+            initial="hidden"
+            animate={show ? "show" : "hidden"}
+            viewBox="0 0 820 240" className="w-full" role="img" aria-label="Three connected clusters representing sovereign, symbiotic and intelligent systems">
             {links.map(([a, b], i) => (
               <motion.line
                 key={i}
@@ -90,9 +94,8 @@ export function Philosophy() {
                 y2={nodes[b].y}
                 stroke="#2b3a63"
                 strokeWidth={1}
-                initial={reduce ? undefined : { pathLength: 0, opacity: 0 }}
-                animate={show ? { pathLength: 1, opacity: 1 } : undefined}
-                transition={{ duration: 1.1, delay: i * 0.055, ease: [0.16, 1, 0.3, 1] }}
+                variants={draw}
+                custom={i}
               />
             ))}
             {nodes.map((n, i) => (
@@ -102,18 +105,36 @@ export function Philosophy() {
                 cy={n.y}
                 r={n.r}
                 fill={n.c}
-                initial={reduce ? undefined : { scale: 0, opacity: 0 }}
-                animate={show ? { scale: 1, opacity: 1 } : undefined}
-                transition={{ duration: 0.6, delay: 0.3 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                variants={{
+                  hidden: { scale: 0, opacity: 0 },
+                  show: {
+                    scale: 1,
+                    opacity: 1,
+                    transition: { ...spring.snappy, delay: 0.45 + i * 0.05 },
+                  },
+                }}
                 style={{ transformOrigin: `${n.x}px ${n.y}px` }}
               />
             ))}
-          </svg>
+          </motion.svg>
         </div>
 
-        <div className="mt-6 grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3">
+        <motion.div
+          className="mt-6 grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3"
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+          initial="hidden"
+          whileInView="show"
+          viewport={inViewOnce}
+        >
           {tenets.map((t) => (
-            <div key={t.word} className="bg-ink-2 p-8 lg:p-10">
+            <motion.div
+              key={t.word}
+              className="bg-ink-2 p-8 lg:p-10"
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                show: { opacity: 1, y: 0, transition: { duration: duration.slow, ease: ease.out } },
+              }}
+            >
               <p
                 className="font-display text-[26px] font-light tracking-[-0.02em]"
                 style={{ color: t.tone }}
@@ -123,9 +144,9 @@ export function Philosophy() {
               <p className="mt-4 text-[15.5px] leading-[1.7] text-muted">
                 {t.body}
               </p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

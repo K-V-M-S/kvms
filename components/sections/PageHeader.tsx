@@ -1,4 +1,4 @@
-import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 export function PageHeader({
@@ -30,7 +30,7 @@ export function PageHeader({
       />
       <div className="shell">
         <SectionLabel tone={tone}>{label}</SectionLabel>
-        <AnimatedHeading
+        <Heading
           as="h1"
           lines={lines}
           className="display mt-7 text-[clamp(38px,6.6vw,88px)] text-paper"

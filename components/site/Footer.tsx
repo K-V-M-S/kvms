@@ -3,6 +3,7 @@ import { Logo } from "./Logo";
 import { nav, site } from "@/lib/site";
 import { products } from "@/lib/products";
 import { Year } from "./Year";
+import { Reveal, RevealItem } from "@/components/ui/Reveal";
 
 export function Footer() {
   return (
@@ -20,7 +21,8 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-3">
+          <Reveal gap={0.1} className="grid gap-10 sm:grid-cols-3">
+            <RevealItem>
             <nav aria-label="Company">
               <h2 className="text-[13.5px] text-muted">Company</h2>
               <ul className="mt-5 space-y-3">
@@ -33,7 +35,9 @@ export function Footer() {
                 ))}
               </ul>
             </nav>
+            </RevealItem>
 
+            <RevealItem>
             <nav aria-label="Products">
               <h2 className="text-[13.5px] text-muted">Products</h2>
               <ul className="mt-5 space-y-3">
@@ -49,7 +53,9 @@ export function Footer() {
                 ))}
               </ul>
             </nav>
+            </RevealItem>
 
+            <RevealItem>
             <div>
               <h2 className="text-[13.5px] text-muted">Contact</h2>
               <ul className="mt-5 space-y-3 text-[15px] text-paper/85">
@@ -71,7 +77,8 @@ export function Footer() {
                 ))}
               </ul>
             </div>
-          </div>
+            </RevealItem>
+          </Reveal>
         </div>
 
         <div className="mt-16 flex flex-col gap-4 border-t border-line pt-8 text-[13.5px] text-muted sm:flex-row sm:items-center sm:justify-between">

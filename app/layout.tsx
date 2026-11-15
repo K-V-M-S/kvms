@@ -4,6 +4,7 @@ import "./globals.css";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { site } from "@/lib/site";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -56,9 +57,11 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Nav />
-        <main id="main">{children}</main>
-        <Footer />
+        <MotionRoot>
+          <Nav />
+          <main id="main">{children}</main>
+          <Footer />
+        </MotionRoot>
       </body>
     </html>
   );

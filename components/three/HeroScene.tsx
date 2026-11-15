@@ -67,8 +67,8 @@ function makeRandom(seed: number) {
 /* Shared between the particle field and the orbit wireframe, so both read the
    same fronts and ignite together. */
 const COMMON = /* glsl */ `
-  uniform float uTime;
-  uniform vec4  uPulses[3];   // xyz origin, w start time (w < -900 = unused)
+  uniform highp float uTime;
+  uniform highp vec4 uPulses[3];   // xyz origin, w start time (w < -900 = unused)
 
   /* A front races out; order snaps on behind it, holds, then dissolves. */
   float wave(vec3 p, vec3 origin, float age) {
@@ -110,6 +110,7 @@ const fieldVertex = /* glsl */ `
 
   varying float vOrder;
   varying float vDepth;
+  varying float vFade;        // opening fade, computed once per vertex
   varying vec4  vTint;        // rgb + how much of it to use
 
   /* Cheap, near divergence-free drift. */
@@ -145,6 +146,7 @@ const fieldVertex = /* glsl */ `
     vTint = vec4(tint / max(weight, 0.0001), clamp(weight * 1.15, 0.0, 0.88));
 
     vOrder = order;
+    vFade = smoothstep(0.0, 0.8, uTime);
     vDepth = clamp((-mv.z - 4.0) / 9.0, 0.0, 1.0);
 
     /* Chaos is soft and diffuse; order is fine and precise. */
@@ -156,11 +158,11 @@ const fieldVertex = /* glsl */ `
 const fieldFragment = /* glsl */ `
   uniform vec3  uDeep;
   uniform vec3  uBright;
-  uniform float uTime;
   uniform float uGlow;        // 0 = sharp pass, 1 = soft bloom pass
 
   varying float vOrder;
   varying float vDepth;
+  varying float vFade;
   varying vec4  vTint;
 
   void main() {
@@ -177,9 +179,7 @@ const fieldFragment = /* glsl */ `
 
     /* The bloom pass only shows where the field has crystallised. */
     float body = mix(0.5 + vOrder * 0.5, vOrder * vOrder * 0.055, uGlow);
-    float fade = smoothstep(0.0, 0.8, uTime);
-
-    gl_FragColor = vec4(col, a * body * (1.0 - vDepth * 0.34) * fade);
+    gl_FragColor = vec4(col, a * body * (1.0 - vDepth * 0.34) * vFade);
   }
 `;
 
@@ -189,24 +189,25 @@ const wireVertex = /* glsl */ `
 
   attribute vec3 aColor;
   varying vec3  vColor;
-  varying float vOrder;
+  varying float vAlpha;
 
   void main() {
-    vOrder = orderAt(position);
+    float order = orderAt(position);
+    /* Wires ignite as the structure lands, not while it is still scattered. */
+    float settle = smoothstep(0.7, 1.9, uTime);
+    float fade = smoothstep(0.0, 0.8, uTime);
+    vAlpha = order * order * 0.52 * settle * fade;
     vColor = aColor;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position * gatherNow(), 1.0);
   }
 `;
 
 const wireFragment = /* glsl */ `
-  uniform float uTime;
   varying vec3  vColor;
-  varying float vOrder;
+  varying float vAlpha;
 
   void main() {
-    /* Wires ignite as the structure lands, not while it is still scattered. */
-    float settle = smoothstep(0.7, 1.9, uTime);
-    gl_FragColor = vec4(vColor, vOrder * vOrder * 0.52 * settle);
+    gl_FragColor = vec4(vColor, vAlpha);
   }
 `;
 

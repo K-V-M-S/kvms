@@ -5,9 +5,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { products, getProduct, accentHex } from "@/lib/products";
 import { ProductVisual } from "@/components/sections/ProductVisual";
 import { CapabilityExplorer } from "@/components/sections/CapabilityExplorer";
-import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { Reveal } from "@/components/ui/Reveal";
+import { Reveal, RevealItem, Rise } from "@/components/ui/Reveal";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -68,7 +68,7 @@ export default async function ProductPage({
               <SectionLabel tone={product.accent}>
                 {product.placeholder ? "Product slot" : "Product"}
               </SectionLabel>
-              <AnimatedHeading
+              <Heading
                 as="h1"
                 lines={[product.name]}
                 className="display mt-6 text-[clamp(42px,6.4vw,84px)] text-paper"
@@ -115,7 +115,7 @@ export default async function ProductPage({
         <div className="shell">
           <div className="mb-14 max-w-2xl">
             <SectionLabel tone={product.accent}>What it does</SectionLabel>
-            <AnimatedHeading
+            <Heading
               lines={["Capabilities, one", "at a time."]}
               className="display-md mt-6 text-[clamp(30px,4vw,50px)] text-paper"
             />
@@ -129,15 +129,15 @@ export default async function ProductPage({
         <div className="shell">
           <div className="max-w-2xl">
             <SectionLabel tone={product.accent}>How it works</SectionLabel>
-            <AnimatedHeading
+            <Heading
               lines={["From input to outcome."]}
               className="display-md mt-6 text-[clamp(30px,4vw,50px)] text-paper"
             />
           </div>
 
-          <ol className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal gap={0.1} className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {product.flow.map((step, i) => (
-              <li key={step} className="relative bg-ink p-8 lg:p-10">
+              <RevealItem key={step} className="relative bg-ink p-8 lg:p-10">
                 <span
                   className="font-display text-[13px] tracking-[0.02em]"
                   style={{ color: c }}
@@ -155,9 +155,9 @@ export default async function ProductPage({
                     <ArrowRight size={15} />
                   </span>
                 )}
-              </li>
+              </RevealItem>
             ))}
-          </ol>
+          </Reveal>
         </div>
       </section>
 
@@ -166,14 +166,14 @@ export default async function ProductPage({
         <div className="shell">
           <div className="max-w-2xl">
             <SectionLabel tone={product.accent}>Who it is for</SectionLabel>
-            <AnimatedHeading
+            <Heading
               lines={["Built for the people", "who have to use it."]}
               className="display-md mt-6 text-[clamp(30px,4vw,50px)] text-paper"
             />
           </div>
           <div className="mt-14 grid gap-10 md:grid-cols-3">
             {product.useCases.map((u, i) => (
-              <Reveal key={u.who} delay={i * 0.08}>
+              <Rise key={u.who} delay={i * 0.08}>
                 <div className="border-t pt-7" style={{ borderColor: c }}>
                   <h3 className="font-display text-[23px] font-light tracking-[-0.02em] text-paper">
                     {u.who}
@@ -182,7 +182,7 @@ export default async function ProductPage({
                     {u.what}
                   </p>
                 </div>
-              </Reveal>
+              </Rise>
             ))}
           </div>
         </div>

@@ -52,6 +52,37 @@ been invented:
 - `components/sections/ContactForm.tsx` — currently composes a `mailto:`;
   swap `handleSubmit` for a POST to your endpoint when one exists.
 
+## Animation system
+
+Motion for React (`motion`) does the choreography; Animate UI
+(`@animate-ui/react`) supplies the animated primitives that would otherwise be
+hand-rolled. The shared vocabulary lives in `lib/motion.ts` — four curves, four
+springs, and the variants (`rise`, `lift`, `emerge`, `wipe`, `draw`) that every
+section composes from, so the whole site moves as one hand.
+
+`components/motion/MotionRoot.tsx` sets the house defaults and wraps the app in
+`MotionConfig reducedMotion="user"`, which snaps every Motion animation to its
+end state for anyone who asks for less movement.
+
+Where each library earns its place:
+
+| Where | What |
+| --- | --- |
+| Hero | word-by-word masked headline, `SplittingText` for the supporting line, spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
+| Product showcase | per-product scroll scenes — spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
+| Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
+| Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
+| Solutions | Animate UI `Tabs` with a sliding highlight and auto-height panels |
+| Who we are | Animate UI Radix `Accordion` — real keyboard and screen-reader behaviour, animated height |
+| Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
+| Philosophy | SVG path drawing (`draw` variant) for the network |
+| Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
+
+Performance notes: everything animates `transform`, `opacity` and `filter`
+only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
+scroll-linked values are spring-smoothed rather than recomputed per frame in
+React; and the point field runs entirely in the vertex shader.
+
 ## Design system
 
 Tokens live in `app/globals.css` under `@theme`. The palette is taken from the

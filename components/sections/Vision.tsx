@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
-import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 export function Vision() {
@@ -46,7 +46,7 @@ export function Vision() {
         <SectionLabel tone="teal" center>
           Our vision
         </SectionLabel>
-        <AnimatedHeading
+        <Heading
           lines={["Building a better", "digital tomorrow."]}
           className="display mx-auto mt-7 text-[clamp(38px,7vw,92px)] text-paper"
         />

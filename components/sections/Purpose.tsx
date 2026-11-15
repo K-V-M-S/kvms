@@ -1,9 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { motion } from "motion/react";
+import {
+  Root as AccordionRoot,
+  AccordionItem,
+  AccordionHeader,
+  AccordionTrigger,
+  AccordionContent,
+} from "@animate-ui/react/primitives/radix-ui/accordion";
+import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { duration, ease, inViewOnce, spring } from "@/lib/motion";
 
 const commitments = [
   {
@@ -33,78 +40,75 @@ const commitments = [
   },
 ];
 
-export function Purpose() {
-  const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
+/* An accordion rather than a hover list: opening one is a decision the reader
+ * makes, and the height animates so nothing jumps. Keyboard and screen-reader
+ * behaviour comes from Radix underneath. */
 
+export function Purpose() {
   return (
     <section className="relative border-t border-line py-28 lg:py-36">
       <div className="shell grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionLabel>Who we are</SectionLabel>
-          <AnimatedHeading
+          <Heading
             lines={["Building technology", "with purpose."]}
             className="display-md mt-6 text-[clamp(34px,5vw,58px)] text-paper"
           />
-          <p className="measure-tight mt-6 text-[16.5px] leading-[1.7] text-muted">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={inViewOnce}
+            transition={{ duration: duration.slow, delay: 0.3, ease: ease.out }}
+            className="measure-tight mt-6 text-[16.5px] leading-[1.7] text-muted"
+          >
             KVMSLabs is a software company working on problems that matter —
             for businesses, institutions, communities and the people inside
             them. We believe technology earns its place by making something
             genuinely better, not merely faster.
-          </p>
+          </motion.p>
         </div>
 
-        <ul className="divide-y divide-line border-y border-line">
-          {commitments.map((c, i) => {
-            const open = active === i;
-            return (
-              <li key={c.title}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                  onClick={() => setActive(i)}
-                  aria-expanded={open}
-                  className="group block w-full py-6 text-left"
-                >
-                  <span className="flex items-center gap-4">
+        <AccordionRoot
+          type="single"
+          collapsible
+          defaultValue="c0"
+          className="border-y border-line"
+        >
+          {commitments.map((c, i) => (
+            <AccordionItem
+              key={c.title}
+              value={`c${i}`}
+              className="border-b border-line last:border-b-0"
+            >
+              <AccordionHeader>
+                <AccordionTrigger className="group flex w-full items-center gap-4 py-6 text-left">
+                  <span className="relative h-[7px] w-[7px] shrink-0">
+                    <span className="absolute inset-0 rounded-full bg-line" />
                     <span
-                      className="h-[7px] w-[7px] shrink-0 rounded-full transition-all duration-500"
-                      style={{
-                        background: open ? c.tone : "#1a2340",
-                        boxShadow: open ? `0 0 18px ${c.tone}` : "none",
-                      }}
+                      className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-data-[state=open]:opacity-100"
+                      style={{ background: c.tone, boxShadow: `0 0 18px ${c.tone}` }}
                     />
-                    <span
-                      className={`font-display text-[clamp(21px,2.6vw,30px)] font-light tracking-[-0.025em] transition-colors duration-400 ${
-                        open ? "text-paper" : "text-muted"
-                      }`}
-                    >
-                      {c.title}
-                    </span>
                   </span>
-                  <motion.span
-                    initial={false}
-                    animate={{
-                      height: open ? "auto" : 0,
-                      opacity: open ? 1 : 0,
-                    }}
-                    transition={
-                      reduce
-                        ? { duration: 0 }
-                        : { duration: 0.55, ease: [0.16, 1, 0.3, 1] }
-                    }
-                    className="block overflow-hidden"
-                  >
-                    <span className="measure block pl-[27px] pt-3 text-[15.5px] leading-[1.7] text-muted">
-                      {c.body}
-                    </span>
-                  </motion.span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  <span className="font-display text-[clamp(21px,2.6vw,30px)] font-light tracking-[-0.025em] text-muted transition-colors duration-400 group-hover:text-paper/80 group-data-[state=open]:text-paper">
+                    {c.title}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="ml-auto block h-px w-8 shrink-0 bg-line transition-colors duration-500 group-data-[state=open]:bg-blue-soft/60"
+                  />
+                </AccordionTrigger>
+              </AccordionHeader>
+              <AccordionContent
+                transition={{ ...spring.soft, stiffness: 240 }}
+                className="overflow-hidden"
+              >
+                <p className="measure block pb-6 pl-[27px] text-[15.5px] leading-[1.7] text-muted">
+                  {c.body}
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </AccordionRoot>
       </div>
     </section>
   );

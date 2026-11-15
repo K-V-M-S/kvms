@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import {
+  Tabs,
+  TabsContent,
+  TabsContents,
+  TabsHighlight,
+  TabsHighlightItem,
+  TabsList,
+  TabsTrigger,
+} from "@animate-ui/react/primitives/tabs";
 import {
   Building2,
   Store,
@@ -11,8 +19,9 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { duration, ease, spring } from "@/lib/motion";
 
 type Sector = {
   key: string;
@@ -93,11 +102,11 @@ const sectors: Sector[] = [
   },
 ];
 
-export function Solutions() {
-  const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
-  const s = sectors[active];
+/* A shared highlight slides between sectors rather than each row lighting up
+ * on its own — one object moving, so the eye tracks it. The panel measures and
+ * animates its own height as the content changes. */
 
+export function Solutions() {
   return (
     <section
       id="solutions"
@@ -106,91 +115,99 @@ export function Solutions() {
       <div className="shell">
         <div className="max-w-3xl">
           <SectionLabel tone="amber">Where it applies</SectionLabel>
-          <AnimatedHeading
+          <Heading
             lines={["One foundation,", "many kinds of work."]}
             className="display-md mt-6 text-[clamp(34px,5vw,62px)] text-paper"
           />
         </div>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-16">
-          <ul className="flex flex-col">
-            {sectors.map((sec, i) => {
-              const on = i === active;
-              const Icon = sec.icon;
-              return (
-                <li key={sec.key}>
-                  <button
-                    type="button"
-                    onClick={() => setActive(i)}
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    aria-pressed={on}
-                    className="group flex w-full items-center gap-4 border-b border-line py-5 text-left"
-                  >
-                    <Icon
-                      size={19}
-                      strokeWidth={1.4}
-                      className="shrink-0 transition-colors duration-400"
-                      style={{ color: on ? sec.tone : "#8894b4" }}
-                    />
-                    <span
-                      className={`font-display text-[clamp(20px,2.3vw,27px)] font-light tracking-[-0.02em] transition-colors duration-400 ${
-                        on ? "text-paper" : "text-muted group-hover:text-paper/80"
-                      }`}
+        <Tabs
+          defaultValue={sectors[0].key}
+          orientation="vertical"
+          className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-16"
+        >
+          <TabsList className="flex flex-col">
+            <TabsHighlight
+              className="rounded-lg bg-ink-2"
+              transition={{ ...spring.soft, stiffness: 260 }}
+            >
+              {sectors.map((sec) => {
+                const Icon = sec.icon;
+                return (
+                  <TabsHighlightItem key={sec.key} value={sec.key} className="w-full">
+                    <TabsTrigger
+                      value={sec.key}
+                      className="group flex w-full items-center gap-4 border-b border-line px-3 py-5 text-left"
                     >
-                      {sec.label}
-                    </span>
-                    <span
-                      className="ml-auto h-px flex-1 origin-right transition-transform duration-500"
-                      style={{
-                        background: sec.tone,
-                        transform: on ? "scaleX(1)" : "scaleX(0)",
-                        maxWidth: 64,
-                      }}
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                      <Icon
+                        size={19}
+                        strokeWidth={1.4}
+                        className="shrink-0 text-muted transition-colors duration-400 group-data-[state=active]:text-paper"
+                        style={{ color: undefined }}
+                      />
+                      <span className="font-display text-[clamp(20px,2.3vw,27px)] font-light tracking-[-0.02em] text-muted transition-colors duration-400 group-hover:text-paper/80 group-data-[state=active]:text-paper">
+                        {sec.label}
+                      </span>
+                      <span
+                        className="ml-auto h-[2px] w-0 rounded-full transition-all duration-500 group-data-[state=active]:w-10"
+                        style={{ background: sec.tone }}
+                      />
+                    </TabsTrigger>
+                  </TabsHighlightItem>
+                );
+              })}
+            </TabsHighlight>
+          </TabsList>
 
-          <div className="relative min-h-[380px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={s.key}
-                initial={reduce ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? undefined : { opacity: 0, y: -10 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="panel relative overflow-hidden rounded-xl p-8 lg:p-10"
-              >
-                <div
-                  aria-hidden
-                  className="absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
-                  style={{ background: `${s.tone}22` }}
-                />
-                <p className="text-[13.5px] text-muted">The problem</p>
-                <p className="measure mt-3 text-[17px] leading-[1.65] text-paper/90">
-                  {s.problem}
-                </p>
-                <p className="mt-8 text-[13.5px] text-muted">How we help</p>
-                <p className="measure mt-3 text-[17px] leading-[1.65] text-paper/90">
-                  {s.value}
-                </p>
-                <ul className="mt-9 flex flex-wrap gap-2">
-                  {s.points.map((p) => (
-                    <li
-                      key={p}
-                      className="rounded-full border border-line px-4 py-2 text-[13.5px] text-muted"
-                    >
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
+          <TabsContents>
+            {sectors.map((s) => (
+              <TabsContent key={s.key} value={s.key}>
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: duration.base, ease: ease.out }}
+                  className="panel relative overflow-hidden rounded-xl p-8 lg:p-10"
+                >
+                  <motion.div
+                    aria-hidden
+                    className="absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
+                    style={{ background: `${s.tone}22` }}
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: duration.cinematic, ease: ease.out }}
+                  />
+                  <p className="text-[13.5px] text-muted">The problem</p>
+                  <p className="measure mt-3 text-[17px] leading-[1.65] text-paper/90">
+                    {s.problem}
+                  </p>
+                  <p className="mt-8 text-[13.5px] text-muted">How we help</p>
+                  <p className="measure mt-3 text-[17px] leading-[1.65] text-paper/90">
+                    {s.value}
+                  </p>
+                  <motion.ul
+                    className="mt-9 flex flex-wrap gap-2"
+                    variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } } }}
+                    initial="hidden"
+                    animate="show"
+                  >
+                    {s.points.map((p) => (
+                      <motion.li
+                        key={p}
+                        variants={{
+                          hidden: { opacity: 0, y: 8, scale: 0.96 },
+                          show: { opacity: 1, y: 0, scale: 1, transition: spring.soft },
+                        }}
+                        className="rounded-full border border-line px-4 py-2 text-[13.5px] text-muted"
+                      >
+                        {p}
+                      </motion.li>
+                    ))}
+                  </motion.ul>
+                </motion.div>
+              </TabsContent>
+            ))}
+          </TabsContents>
+        </Tabs>
       </div>
     </section>
   );
