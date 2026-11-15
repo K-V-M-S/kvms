@@ -77,7 +77,7 @@ export function Purpose() {
           <AccordionRoot
             type="single"
             value={`c${index}`}
-            className="border-y border-line"
+            className="border-y border-line lg:h-[var(--pin-block)]"
           >
             {commitments.map((c, i) => (
               <AccordionItem

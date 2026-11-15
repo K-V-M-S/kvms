@@ -170,7 +170,7 @@ export function Solutions() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: duration.base, ease: ease.out }}
-                  className="panel relative flex h-full flex-col overflow-hidden rounded-xl p-8 lg:min-h-[27rem] lg:p-10"
+                  className="panel relative flex h-full flex-col overflow-hidden rounded-xl p-8 lg:min-h-[var(--pin-block)] lg:p-10"
                 >
                   <motion.div
                     aria-hidden

@@ -99,6 +99,10 @@ controlled by that index, so they must **not** call `goTo` from
 the component, and steps get skipped. Clicks are wired on the triggers
 instead.
 
+Both sections size their content block to `--pin-block` (in
+`app/globals.css`), so the two read as a pair and neither resizes as its steps
+change. Change that one value to resize both.
+
 Pinning is desktop-only and is skipped under reduced motion; on phones both
 sections lay out normally and stay tappable. Scroll budget per step is the
 second argument to `usePinnedSteps` - keep it short, or the page feels stuck.
@@ -241,6 +245,10 @@ controlled by that index, so they must **not** call `goTo` from
 `onValueChange`. Doing that makes the component scroll the page that drives
 the component, and steps get skipped. Clicks are wired on the triggers
 instead.
+
+Both sections size their content block to `--pin-block` (in
+`app/globals.css`), so the two read as a pair and neither resizes as its steps
+change. Change that one value to resize both.
 
 Pinning is desktop-only and is skipped under reduced motion; on phones both
 sections lay out normally and stay tappable. Scroll budget per step is the
