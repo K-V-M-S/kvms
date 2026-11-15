@@ -23,27 +23,35 @@ const tenets = [
   },
 ];
 
-export function Philosophy() {
+export function Philosophy({
+  /* Off when the page already has a particle field above this section, so
+     two never run back to back and read as one continuous starfield. */
+  background = true,
+}: {
+  background?: boolean;
+} = {}) {
 
   return (
     <section className="relative isolate grain overflow-hidden border-t border-line py-28 lg:py-36">
       {/* The same dot field as the hero, so the page reads as one world. */}
+      {background && (
       <div aria-hidden className="absolute inset-0 -z-20">
         <Particles
           particleColors={["#e8f1ff", "#5aa3ff", "#7b4fe8", "#f7941e"]}
-          particleCount={520}
+          particleCount={1600}
           particleSpread={13}
-          particleBaseSize={170}
+          particleBaseSize={86}
           sizeRandomness={0.85}
           speed={0.1}
           cameraDistance={18}
-          glow={0.7}
+          glow={0.8}
           twinkle={0.5}
           moveParticlesOnHover
           particleHoverFactor={0.7}
           clickBurst={false}
         />
       </div>
+      )}
       <div
         aria-hidden
         className="absolute inset-0 -z-10"

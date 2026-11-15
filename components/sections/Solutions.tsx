@@ -189,7 +189,7 @@ export function Solutions() {
                     {s.value}
                   </p>
                   <motion.ul
-                    className="mt-9 flex flex-wrap gap-1.5 lg:mt-auto lg:pt-9"
+                    className="mt-9 flex flex-wrap gap-1.5"
                     variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } } }}
                     initial="hidden"
                     animate="show"

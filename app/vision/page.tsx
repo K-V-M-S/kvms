@@ -19,7 +19,7 @@ export default function VisionPage() {
         intro="We are working toward a digital world where capable software is not a privilege, where the systems people depend on are intelligent, secure, interconnected and genuinely theirs. Our philosophy has a name: Sovereign Symbiotic Intelligence."
         tone="violet"
       />
-      <Philosophy />
+      <Philosophy background={false} />
       <Vision />
       <FinalCTA />
     </>

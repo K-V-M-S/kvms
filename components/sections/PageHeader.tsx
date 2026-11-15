@@ -30,13 +30,13 @@ export function PageHeader({
       <div aria-hidden className="absolute inset-0 -z-20">
         <Particles
           particleColors={[...t.dots]}
-          particleCount={460}
+          particleCount={1500}
           particleSpread={12}
-          particleBaseSize={165}
+          particleBaseSize={82}
           sizeRandomness={0.85}
           speed={0.09}
           cameraDistance={18}
-          glow={0.65}
+          glow={0.8}
           twinkle={0.45}
           moveParticlesOnHover
           particleHoverFactor={0.6}
@@ -51,6 +51,10 @@ export function PageHeader({
             `radial-gradient(58% 68% at 24% 46%, rgba(4,6,14,.72), rgba(4,6,14,.3) 60%, transparent 80%),` +
             `radial-gradient(60% 70% at 15% 0%, ${t.glow}, transparent 70%)`,
         }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-ink to-transparent"
       />
       <div className="shell relative">
         <SectionLabel tone={tone}>{label}</SectionLabel>
