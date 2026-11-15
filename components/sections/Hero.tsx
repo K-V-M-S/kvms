@@ -19,7 +19,7 @@ export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative isolate grain min-h-[760px] overflow-hidden pb-24 pt-[72px] lg:h-[100svh] lg:min-h-[820px] lg:pb-0">
+    <section data-hero className="relative isolate grain min-h-[760px] overflow-hidden pb-24 pt-[72px] lg:h-[100svh] lg:min-h-[820px] lg:pb-0">
       {/* Ambient field */}
       <div
         aria-hidden
@@ -31,7 +31,7 @@ export function Hero() {
             "radial-gradient(40% 35% at 88% 24%, rgba(15,191,147,.12), transparent 70%)",
         }}
       />
-      <div className="absolute inset-x-0 bottom-[-4%] top-[52%] -z-10 lg:top-[26%] lg:bottom-[-10%]">
+      <div className="absolute inset-x-0 bottom-[-4%] top-[46%] -z-10 lg:top-[38%] lg:bottom-[-24%]">
         <HeroScene />
       </div>
       <div
@@ -41,7 +41,7 @@ export function Hero() {
       {/* keeps the copy legible where it crosses the field */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-[9] h-[68%] bg-gradient-to-b from-ink via-ink/80 to-transparent lg:h-[46%] lg:via-ink/35"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-[9] h-[70%] bg-gradient-to-b from-ink via-ink/85 to-transparent lg:h-[58%] lg:via-ink/72"
       />
 
       <div className="shell relative flex h-full flex-col">
@@ -50,7 +50,7 @@ export function Hero() {
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.1 }}
-            className="mb-6 text-[15px] text-muted"
+            className="mb-6 text-[15px] text-muted [text-shadow:0_2px_16px_rgba(4,6,14,.95)]"
           >
             <span className="mr-2 inline-block h-[6px] w-[6px] rounded-full bg-blue align-middle" />
             Sovereign Symbiotic Intelligence
@@ -60,14 +60,14 @@ export function Hero() {
             as="h1"
             delay={0.15}
             lines={["Technology that moves", "humanity forward."]}
-            className="display mx-auto text-[clamp(40px,8.2vw,104px)] text-paper"
+            className="display mx-auto text-[clamp(40px,8.2vw,104px)] text-paper [text-shadow:0_4px_40px_rgba(4,6,14,.75)]"
           />
 
           <motion.p
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="measure mx-auto mt-7 text-[17px] leading-[1.65] text-muted"
+            className="measure mx-auto mt-7 text-[17px] leading-[1.65] text-paper/75 [text-shadow:0_2px_16px_rgba(4,6,14,.98),0_0_34px_rgba(4,6,14,.9)]"
           >
             We build intelligent, secure and meaningful software that empowers
             businesses, connects communities and creates a better digital

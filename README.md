@@ -61,3 +61,23 @@ logo: deep ink background, with blue / teal / amber / violet as the four accents
 Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes
 and switches to on-demand rendering, and every reveal renders in its final
 state.
+
+## The hero: "order, propagating"
+
+`components/three/HeroScene.tsx` is one `<points>` draw call of ~17k particles
+(9k on phones). Each particle carries two positions: a drifting home in a
+cloud, and an ordered target — a crystalline core inside the four orbits of
+the logo. A front expands outward every 5.6 seconds; behind it particles snap
+to their ordered position, hold, then dissolve back into drift. Clicking
+anywhere in the hero fires another front from that point (up to three at
+once). The four coloured bodies ride the same orbits the particles snap onto,
+and tint whatever is near them.
+
+All of it runs in the vertex shader — the only per-frame CPU work is four
+orbit positions and a handful of uniforms. Knobs worth knowing:
+
+- front speed and cadence: the `wave()` function and the `mod(uTime, 5.6)` call
+- how bright the drift is vs. the ordered state: the two alpha terms in the
+  fragment shader
+- size and placement on screen: the camera distance, and the canvas wrapper's
+  inset classes in `components/sections/Hero.tsx`
