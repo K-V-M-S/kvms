@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KVMSLabs website
 
-## Getting Started
-
-First, run the development server:
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Motion · React Three Fiber.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev     # http://localhost:3000
+npm run build   # production build (every page prerenders static)
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+app/
+  page.tsx                  home
+  about | solutions | vision | contact
+  products/page.tsx         product index
+  products/[slug]/page.tsx  one page per product, generated from lib/products.ts
+  legal/privacy | legal/terms
+  sitemap.ts, robots.ts
+components/
+  site/        nav, footer, logo
+  sections/    the composable page sections
+  three/       the hero's WebGL field (lazy-loaded, client only)
+  ui/          reveal, heading, button, label primitives
+lib/
+  products.ts  PRODUCT REGISTRY  ← edit this to add or change products
+  site.ts      contact details, social links, nav
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Adding a product
 
-## Learn More
+Everything about a product lives in one entry in `lib/products.ts`. Copy an
+existing entry, change the fields marked `EDIT`, and set `placeholder: false`.
+The home showcase, the index page, the footer links and `/products/<slug>`
+all pick it up — no other file changes.
 
-To learn more about Next.js, take a look at the following resources:
+To use real screenshots, drop them in `public/products/<slug>/` and list them
+in the entry's `shots` array. Any product with a screenshot shows it inside the
+device frame instead of the abstract animated visual.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Still to fill in
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+These carry deliberate placeholder copy — no capability, metric or claim has
+been invented:
 
-## Deploy on Vercel
+- `lib/products.ts` — all three products (names, descriptions, capabilities,
+  use cases, steps, screenshots).
+- `lib/site.ts` — email, phone, address, social URLs, production domain.
+- `app/legal/privacy` and `app/legal/terms` — need your legal counsel.
+- `app/about/page.tsx` — the `story` array (history, team, milestones).
+- `components/sections/ContactForm.tsx` — currently composes a `mailto:`;
+  swap `handleSubmit` for a POST to your endpoint when one exists.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Design system
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
+logo: deep ink background, with blue / teal / amber / violet as the four accents
+(the four figures in the mark). Display type is Outfit, body is Figtree.
+
+Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes
+and switches to on-demand rendering, and every reveal renders in its final
+state.
