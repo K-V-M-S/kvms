@@ -72,8 +72,8 @@ Where each library earns its place:
 | Product showcase | per-product scroll scenes — spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
 | Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
 | Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
-| Solutions | Animate UI `Tabs` with a sliding highlight and auto-height panels |
-| Who we are | Animate UI Radix `Accordion` — real keyboard and screen-reader behaviour, animated height |
+| Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
+| Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
 | Philosophy | SVG path drawing (`draw` variant) for the network |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
@@ -82,6 +82,26 @@ Performance notes: everything animates `transform`, `opacity` and `filter`
 only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
 scroll-linked values are spring-smoothed rather than recomputed per frame in
 React; and the point field runs entirely in the vertex shader.
+
+## Pinned sections
+
+"Who we are" and "Solutions" hold still while you scroll past them and step
+through their content — `components/motion/usePinnedSteps.tsx`.
+
+Scroll position is the only source of truth. The page is never scroll-jacked
+or re-timed; the hook just reads how far through the section you are and maps
+it to an index. Clicking a step calls `goTo`, which scrolls you there, so a
+click and a scroll can never disagree.
+
+One thing worth knowing if you touch this: the accordion and tabs are
+controlled by that index, so they must **not** call `goTo` from
+`onValueChange`. Doing that makes the component scroll the page that drives
+the component, and steps get skipped. Clicks are wired on the triggers
+instead.
+
+Pinning is desktop-only and is skipped under reduced motion; on phones both
+sections lay out normally and stay tappable. Scroll budget per step is the
+second argument to `usePinnedSteps`.
 
 ## Design system
 
@@ -190,8 +210,8 @@ Where each library earns its place:
 | Product showcase | per-product scroll scenes — spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
 | Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
 | Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
-| Solutions | Animate UI `Tabs` with a sliding highlight and auto-height panels |
-| Who we are | Animate UI Radix `Accordion` — real keyboard and screen-reader behaviour, animated height |
+| Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
+| Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
 | Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
 | Philosophy | SVG path drawing (`draw` variant) for the network |
 | Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
@@ -200,6 +220,26 @@ Performance notes: everything animates `transform`, `opacity` and `filter`
 only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
 scroll-linked values are spring-smoothed rather than recomputed per frame in
 React; and the point field runs entirely in the vertex shader.
+
+## Pinned sections
+
+"Who we are" and "Solutions" hold still while you scroll past them and step
+through their content — `components/motion/usePinnedSteps.tsx`.
+
+Scroll position is the only source of truth. The page is never scroll-jacked
+or re-timed; the hook just reads how far through the section you are and maps
+it to an index. Clicking a step calls `goTo`, which scrolls you there, so a
+click and a scroll can never disagree.
+
+One thing worth knowing if you touch this: the accordion and tabs are
+controlled by that index, so they must **not** call `goTo` from
+`onValueChange`. Doing that makes the component scroll the page that drives
+the component, and steps get skipped. Clicks are wired on the triggers
+instead.
+
+Pinning is desktop-only and is skipped under reduced motion; on phones both
+sections lay out normally and stay tappable. Scroll budget per step is the
+second argument to `usePinnedSteps`.
 
 ## Design system
 

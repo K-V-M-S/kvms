@@ -49,6 +49,7 @@ const vertex = /* glsl */ `
   varying float vShade;
   varying float vDepth;
   varying float vRad;
+  varying float vSeed;
 
   /* A ring of brightness expanding from a point. */
   float ripple(vec3 p, vec3 origin, float age) {
@@ -83,6 +84,7 @@ const vertex = /* glsl */ `
     vGlow = glow;
     vKind = aKind;
     vRad = aRadius;
+    vSeed = aSeed;
     /* Shade runs across the body so it reads as lit from one side. */
     vShade = clamp(pos.x * 0.24 + pos.y * 0.20 + 0.64, 0.0, 1.0);
     vDepth = clamp((-mv.z - 2.3) / 2.2, 0.0, 1.0);
@@ -98,7 +100,8 @@ const fragment = /* glsl */ `
   uniform vec3  uShellLit;
   uniform vec3  uDiscInner;
   uniform vec3  uDiscOuter;
-  uniform vec3  uDust;
+  uniform vec3  uDustWarm;   // orange
+  uniform vec3  uDustDeep;   // red
   uniform float uGlow;        // 0 = sharp pass, 1 = soft bloom pass
   uniform float uOpacity;
 
@@ -107,6 +110,7 @@ const fragment = /* glsl */ `
   varying float vShade;
   varying float vDepth;
   varying float vRad;
+  varying float vSeed;
 
   void main() {
     vec2 c = gl_PointCoord - 0.5;
@@ -122,7 +126,9 @@ const fragment = /* glsl */ `
     vec3 shell = mix(uShellDim, uShellLit, vShade);
     /* The disc runs warm at the centre and cools toward the rim. */
     vec3 disc = mix(uDiscInner, uDiscOuter, smoothstep(0.3, 1.12, vRad));
-    vec3 col = mix(mix(shell, disc, isDisc), uDust, isDust);
+    /* Each mote sits somewhere between orange and red. */
+    vec3 dust = mix(uDustWarm, uDustDeep, smoothstep(0.25, 0.85, vSeed));
+    vec3 col = mix(mix(shell, disc, isDisc), dust, isDust);
     col = mix(col, vec3(1.0), vGlow * 0.2);
 
     float lit = (0.55 + vShade * 0.5) * (1.0 + isDisc * 0.45) * (1.0 - vDepth * 0.34);
@@ -250,11 +256,12 @@ function Field({
       uPointer: { value: new THREE.Vector3(0, 0, 20) },
       uPointScale: { value: pointScale },
       uPixelRatio: { value: 1 },
-      uShellDim: { value: new THREE.Color("#8a4512") },
-      uShellLit: { value: new THREE.Color("#fff0db") },
-      uDiscInner: { value: new THREE.Color("#ffc46b") },
-      uDiscOuter: { value: new THREE.Color("#e2600f") },
-      uDust: { value: new THREE.Color("#e8bc8c") },
+      uShellDim: { value: new THREE.Color("#3f79cc") },
+      uShellLit: { value: new THREE.Color("#e8f1ff") },
+      uDiscInner: { value: new THREE.Color("#ffb152") },
+      uDiscOuter: { value: new THREE.Color("#7b4fe8") },
+      uDustWarm: { value: new THREE.Color("#f7941e") },
+      uDustDeep: { value: new THREE.Color("#df3b16") },
     };
     return {
       sharp: { ...base, uSizeMul: { value: 1 }, uGlow: { value: 0 }, uOpacity: { value: 1 } },

@@ -16,11 +16,11 @@ import {
   Landmark,
   GraduationCap,
   Users,
-  User,
   type LucideIcon,
 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { StepRail, usePinnedSteps } from "@/components/motion/usePinnedSteps";
 import { duration, ease, spring } from "@/lib/motion";
 
 type Sector = {
@@ -89,17 +89,6 @@ const sectors: Sector[] = [
     points: ["Works without an IT team", "Low cost to operate", "Designed for shared use"],
     tone: "#5aa3ff",
   },
-  {
-    key: "individuals",
-    label: "Individuals",
-    icon: User,
-    problem:
-      "Everyday software asks people to give up control of their own information in exchange for convenience.",
-    value:
-      "We build for the person first: clear interfaces, honest defaults, and ownership of what you put in.",
-    points: ["You own your data", "Honest defaults", "Clear, quiet interfaces"],
-    tone: "#0fbf93",
-  },
 ];
 
 /* A shared highlight slides between sectors rather than each row lighting up
@@ -107,36 +96,53 @@ const sectors: Sector[] = [
  * animates its own height as the content changes. */
 
 export function Solutions() {
+  const { index, goTo, progress, wrapperProps, stickyProps } = usePinnedSteps(
+    sectors.length,
+    48
+  );
+  const active = sectors[index];
+
   return (
     <section
+      {...wrapperProps}
       id="solutions"
-      className="relative border-t border-line py-28 lg:py-36"
+      className={`${wrapperProps.className} border-t border-line`}
     >
-      <div className="shell">
-        <div className="max-w-3xl">
-          <SectionLabel tone="amber">Where it applies</SectionLabel>
-          <Heading
-            lines={["One foundation,", "many kinds of work."]}
-            className="display-md mt-6 text-[clamp(34px,5vw,62px)] text-paper"
+      <div {...stickyProps} className={`${stickyProps.className} py-28 lg:py-0`}>
+      <div className="shell w-full">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-3xl">
+            <SectionLabel tone="amber">Where it applies</SectionLabel>
+            <Heading
+              lines={["One foundation,", "many kinds of work."]}
+              className="display-md mt-6 text-[clamp(34px,5vw,62px)] text-paper"
+            />
+          </div>
+          <StepRail
+            progress={progress}
+            count={sectors.length}
+            index={index}
+            tone={active.tone}
           />
         </div>
 
         <Tabs
-          defaultValue={sectors[0].key}
+          value={active.key}
           orientation="vertical"
-          className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-16"
+          className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-16"
         >
           <TabsList className="flex flex-col">
             <TabsHighlight
               className="rounded-lg bg-ink-2"
               transition={{ ...spring.soft, stiffness: 260 }}
             >
-              {sectors.map((sec) => {
+              {sectors.map((sec, i) => {
                 const Icon = sec.icon;
                 return (
                   <TabsHighlightItem key={sec.key} value={sec.key} className="w-full">
                     <TabsTrigger
                       value={sec.key}
+                      onClick={() => goTo(i)}
                       className="group flex w-full items-center gap-4 border-b border-line px-3 py-5 text-left"
                     >
                       <Icon
@@ -208,6 +214,7 @@ export function Solutions() {
             ))}
           </TabsContents>
         </Tabs>
+      </div>
       </div>
     </section>
   );
