@@ -25,14 +25,8 @@ const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
 });
 
-const pillars = [
-  "Sovereign — technology you own and control",
-  "Symbiotic — people and systems, working together",
-  "Intelligent — software that understands context",
-];
-
 /* The opening is one choreographed sequence, not a pile of fades:
- *   label -> headline words -> supporting line -> buttons -> pillars
+ *   headline words -> supporting line -> buttons
  * Then scroll takes over: the copy lifts away and blurs while the field
  * settles back, so the hero hands off instead of simply scrolling past. */
 
@@ -64,8 +58,6 @@ export function Hero() {
 
   const copyX = useTransform(sx, [-0.5, 0.5], [14, -14]);
   const copyTilt = useTransform(sy, [-0.5, 0.5], [-3.5, 3.5]);
-  const pillX = useTransform(sx, [-0.5, 0.5], [34, -34]);
-  const pillY = useTransform(sy, [-0.5, 0.5], [16, -16]);
 
   function trackPointer(e: React.PointerEvent<HTMLElement>) {
     if (reduce) return;
@@ -131,20 +123,10 @@ export function Hero() {
               }
               className="pt-16 text-center [transform-style:preserve-3d] [perspective:900px] lg:pt-20"
             >
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: duration.slow, delay: 0.15, ease: ease.out }}
-                className="mb-6 text-[15px] text-muted [text-shadow:0_2px_16px_rgba(4,6,14,.95)]"
-              >
-                <span className="mr-2 inline-block h-[6px] w-[6px] rounded-full bg-blue align-middle" />
-                Sovereign Symbiotic Intelligence
-              </motion.p>
-
               <Heading
                 as="h1"
                 immediate
-                delay={0.3}
+                delay={0.15}
                 gap={0.06}
                 lines={["Technology that moves", "humanity forward."]}
                 className="display mx-auto text-[clamp(40px,8.2vw,104px)] text-paper [text-shadow:0_4px_40px_rgba(4,6,14,.75)]"
@@ -154,7 +136,7 @@ export function Hero() {
                 text="We build intelligent, secure and meaningful software that empowers businesses, connects communities and creates a better digital future."
                 type="words"
                 stagger={0.012}
-                delay={1.05}
+                delay={0.85}
                 initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: duration.base, ease: ease.out }}
@@ -164,7 +146,7 @@ export function Hero() {
               <motion.div
                 variants={{
                   hidden: {},
-                  show: { transition: { staggerChildren: 0.09, delayChildren: 1.45 } },
+                  show: { transition: { staggerChildren: 0.09, delayChildren: 1.2 } },
                 }}
                 initial="hidden"
                 animate="show"
@@ -193,35 +175,6 @@ export function Hero() {
                   </Magnetic>
                 </motion.div>
               </motion.div>
-            </motion.div>
-
-            {/* Philosophy pills — echo the four figures in the mark, and sit on
-                their own parallax layer so the hero has depth. */}
-            <motion.div
-              style={reduce ? undefined : { x: pillX, y: pillY, opacity: copyFade }}
-              className="mt-auto hidden pb-12 lg:block"
-            >
-              <ul className="ml-auto w-fit space-y-2.5 text-right">
-                {pillars.map((p, i) => (
-                  <motion.li
-                    key={p}
-                    initial={{ opacity: 0, x: 28, filter: "blur(8px)" }}
-                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                    transition={{
-                      duration: duration.slow,
-                      delay: 1.8 + i * 0.12,
-                      ease: ease.out,
-                    }}
-                    className={`rounded-full border px-5 py-2.5 text-[14px] backdrop-blur-md ${
-                      i === 0
-                        ? "border-transparent bg-paper text-ink"
-                        : "border-line/80 bg-ink-2/50 text-muted"
-                    }`}
-                  >
-                    {p}
-                  </motion.li>
-                ))}
-              </ul>
             </motion.div>
           </div>
 
