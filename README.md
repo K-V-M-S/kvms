@@ -93,6 +93,92 @@ Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes
 and switches to on-demand rendering, and every reveal renders in its final
 state.
 
+## The hero
+
+`components/three/HeroScene.tsx` draws a fine dotted globe with a disc of light
+cutting through it. Two populations share one geometry and one draw call (plus
+a soft bloom pass underneath):
+
+- a lat/long grid shell (~17k points on desktop), which reads as rings of light
+  and is naturally denser toward the rim
+- an equatorial disc (~16k points) that shears — inner rings come round faster
+  than outer ones, the way a real disc does — running warm amber at the centre
+  and violet at the rim
+
+At rest it simply turns. A ripple of brightness crosses it every seven seconds,
+and clicking anywhere in the hero starts one from that point (up to three at
+once). The ripple only changes light, never position, so the form never breaks.
+
+The words sit along the bottom edge, small enough to read as a caption to the
+object rather than compete with it — the object gets the whole frame.
+
+All motion is in the vertex shader; per frame the CPU writes a handful of
+uniforms and nothing else. Knobs worth knowing:
+
+- size and density: `shellRows` / `shellCols` / `discCount` / `pointScale` in
+  the exported component, set separately for phones
+- framing: the camera distance, also set separately for phones
+- ripple cadence and speed: `CYCLE` and the `ripple()` function
+- colour: the four `u*` colour uniforms (shell dim/lit, disc inner/outer)
+
+Note: `gl_PointSize` is in device pixels, so it is multiplied by the renderer's
+pixel ratio — without that the dots render sub-pixel and the whole thing looks
+washed out on retina screens.
+
+## Still to fill in
+
+These carry deliberate placeholder copy — no capability, metric or claim has
+been invented:
+
+- `lib/products.ts` — all three products (names, descriptions, capabilities,
+  use cases, steps, screenshots).
+- `lib/site.ts` — email, phone, address, social URLs, production domain.
+- `app/legal/privacy` and `app/legal/terms` — need your legal counsel.
+- `app/about/page.tsx` — the `story` array (history, team, milestones).
+- `components/sections/ContactForm.tsx` — currently composes a `mailto:`;
+  swap `handleSubmit` for a POST to your endpoint when one exists.
+
+## Animation system
+
+Motion for React (`motion`) does the choreography; Animate UI
+(`@animate-ui/react`) supplies the animated primitives that would otherwise be
+hand-rolled. The shared vocabulary lives in `lib/motion.ts` — four curves, four
+springs, and the variants (`rise`, `lift`, `emerge`, `wipe`, `draw`) that every
+section composes from, so the whole site moves as one hand.
+
+`components/motion/MotionRoot.tsx` sets the house defaults and wraps the app in
+`MotionConfig reducedMotion="user"`, which snaps every Motion animation to its
+end state for anyone who asks for less movement.
+
+Where each library earns its place:
+
+| Where | What |
+| --- | --- |
+| Hero | word-by-word masked headline, `SplittingText` for the supporting line, spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
+| Product showcase | per-product scroll scenes — spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
+| Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
+| Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
+| Solutions | Animate UI `Tabs` with a sliding highlight and auto-height panels |
+| Who we are | Animate UI Radix `Accordion` — real keyboard and screen-reader behaviour, animated height |
+| Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
+| Philosophy | SVG path drawing (`draw` variant) for the network |
+| Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
+
+Performance notes: everything animates `transform`, `opacity` and `filter`
+only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
+scroll-linked values are spring-smoothed rather than recomputed per frame in
+React; and the point field runs entirely in the vertex shader.
+
+## Design system
+
+Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
+logo: deep ink background, with blue / teal / amber / violet as the four accents
+(the four figures in the mark). Display type is Outfit, body is Figtree.
+
+Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes
+and switches to on-demand rendering, and every reveal renders in its final
+state.
+
 ## The hero: "order, propagating"
 
 `components/three/HeroScene.tsx` draws ~17k particles (9k on phones) twice —

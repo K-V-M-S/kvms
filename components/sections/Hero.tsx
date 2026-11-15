@@ -10,11 +10,6 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import {
-  CursorFollow,
-  CursorContainer,
-  CursorProvider,
-} from "@animate-ui/react/primitives/cursor";
 import { Magnetic } from "@animate-ui/react/primitives/effects/magnetic";
 import { SplittingText } from "@animate-ui/react/primitives/texts/splitting";
 import { Heading } from "@/components/ui/Heading";
@@ -25,10 +20,8 @@ const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
 });
 
-/* The opening is one choreographed sequence, not a pile of fades:
- *   headline words -> supporting line -> buttons
- * Then scroll takes over: the copy lifts away and blurs while the field
- * settles back, so the hero hands off instead of simply scrolling past. */
+/* The object gets the whole frame. The words sit along the bottom edge, small
+ * enough to read as a caption to it rather than compete with it. */
 
 export function Hero() {
   const reduce = useReducedMotion();
@@ -38,26 +31,18 @@ export function Hero() {
     target: section,
     offset: ["start start", "end start"],
   });
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -170]);
-  const copyFade = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
-  const copyBlur = useTransform(
-    scrollYProgress,
-    [0, 0.6],
-    ["blur(0px)", "blur(12px)"]
-  );
-  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 130]);
-  const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 1.16]);
-  const cueFade = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const copyFade = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 1.14]);
+  const sceneFade = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
 
-  /* Pointer parallax. Raw values are written on move; springs do the easing,
-     so the layers settle instead of tracking the cursor exactly. */
+  /* A little pointer lean, settled by a spring. */
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const sx = useSpring(px, spring.pointer);
   const sy = useSpring(py, spring.pointer);
-
-  const copyX = useTransform(sx, [-0.5, 0.5], [14, -14]);
-  const copyTilt = useTransform(sy, [-0.5, 0.5], [-3.5, 3.5]);
+  const sceneX = useTransform(sx, [-0.5, 0.5], [18, -18]);
+  const sceneY = useTransform(sy, [-0.5, 0.5], [12, -12]);
 
   function trackPointer(e: React.PointerEvent<HTMLElement>) {
     if (reduce) return;
@@ -67,138 +52,112 @@ export function Hero() {
   }
 
   return (
-    <CursorProvider>
-      <CursorContainer asChild>
-        <motion.section
-          ref={section}
-          data-hero
-          onPointerMove={trackPointer}
-          onPointerLeave={() => {
-            px.set(0);
-            py.set(0);
-          }}
-          className="relative isolate grain min-h-[760px] overflow-hidden pb-24 pt-[72px] lg:h-[100svh] lg:min-h-[820px] lg:pb-0"
+    <motion.section
+      ref={section}
+      data-hero
+      onPointerMove={trackPointer}
+      onPointerLeave={() => {
+        px.set(0);
+        py.set(0);
+      }}
+      className="relative isolate grain flex min-h-[640px] flex-col justify-end overflow-hidden pb-14 pt-[72px] lg:h-[100svh] lg:min-h-[760px] lg:pb-16"
+    >
+      {/* Ambient wash */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-20"
+        style={{
+          background:
+            "radial-gradient(50% 45% at 52% 44%, rgba(28,124,240,.16), transparent 70%)," +
+            "radial-gradient(38% 34% at 72% 62%, rgba(247,148,30,.10), transparent 70%)," +
+            "radial-gradient(42% 38% at 22% 30%, rgba(123,79,232,.10), transparent 70%)",
+        }}
+      />
+
+      <motion.div
+        style={
+          reduce
+            ? undefined
+            : { scale: sceneScale, opacity: sceneFade, x: sceneX, y: sceneY }
+        }
+        className="absolute inset-0 -z-10"
+      >
+        <motion.div
+          className="h-full w-full"
+          initial={{ opacity: 0, scale: 1.08 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2.2, ease: ease.out }}
         >
-          {/* Ambient field */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-20"
-            style={{
-              background:
-                "radial-gradient(55% 45% at 50% 68%, rgba(28,124,240,.22), transparent 70%)," +
-                "radial-gradient(45% 40% at 12% 78%, rgba(123,79,232,.16), transparent 70%)," +
-                "radial-gradient(40% 35% at 88% 24%, rgba(15,191,147,.12), transparent 70%)",
-            }}
-          />
+          <HeroScene />
+        </motion.div>
+      </motion.div>
 
-          <motion.div
-            style={reduce ? undefined : { y: sceneY, scale: sceneScale }}
-            className="absolute inset-x-0 bottom-[-4%] top-[52%] -z-10 origin-bottom lg:top-[38%] lg:bottom-[-24%]"
-          >
-            <HeroScene />
-          </motion.div>
+      {/* Keeps the caption readable where the disc crosses it */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-[9] h-[52%] bg-gradient-to-t from-ink via-ink/88 to-transparent lg:h-[36%] lg:via-ink/70"
+      />
 
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-ink to-transparent"
-          />
-          {/* keeps the copy legible where it crosses the field */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 -z-[9] h-[70%] bg-gradient-to-b from-ink via-ink/85 to-transparent lg:h-[58%] lg:via-ink/72"
-          />
-
-          <div className="shell relative flex h-full flex-col">
-            <motion.div
-              style={
-                reduce
-                  ? undefined
-                  : {
-                      y: copyY,
-                      opacity: copyFade,
-                      filter: copyBlur,
-                      x: copyX,
-                      rotateX: copyTilt,
-                    }
-              }
-              className="pt-16 text-center [transform-style:preserve-3d] [perspective:900px] lg:pt-20"
-            >
-              <Heading
-                as="h1"
-                immediate
-                delay={0.15}
-                gap={0.06}
-                lines={["Technology that moves", "humanity forward."]}
-                className="display mx-auto text-[clamp(40px,8.2vw,104px)] text-paper [text-shadow:0_4px_40px_rgba(4,6,14,.75)]"
-              />
-
-              <SplittingText
-                text="We build intelligent, secure and meaningful software that empowers businesses, connects communities and creates a better digital future."
-                type="words"
-                stagger={0.012}
-                delay={0.85}
-                initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: duration.base, ease: ease.out }}
-                className="measure mx-auto mt-7 text-[17px] leading-[1.65] text-paper/75 [text-shadow:0_2px_16px_rgba(4,6,14,.98),0_0_34px_rgba(4,6,14,.9)]"
-              />
-
-              <motion.div
-                variants={{
-                  hidden: {},
-                  show: { transition: { staggerChildren: 0.09, delayChildren: 1.2 } },
-                }}
-                initial="hidden"
-                animate="show"
-                className="mt-9 flex flex-wrap items-center justify-center gap-3"
-              >
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 16, scale: 0.96 },
-                    show: { opacity: 1, y: 0, scale: 1, transition: spring.soft },
-                  }}
-                >
-                  <Magnetic strength={0.35} range={120} onlyOnHover disableOnTouch>
-                    <Button href="/products">Explore our products</Button>
-                  </Magnetic>
-                </motion.div>
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 16, scale: 0.96 },
-                    show: { opacity: 1, y: 0, scale: 1, transition: spring.soft },
-                  }}
-                >
-                  <Magnetic strength={0.28} range={110} onlyOnHover disableOnTouch>
-                    <Button href="/vision" variant="outline">
-                      Discover our vision
-                    </Button>
-                  </Magnetic>
-                </motion.div>
-              </motion.div>
-            </motion.div>
+      <motion.div
+        style={reduce ? undefined : { y: copyY, opacity: copyFade }}
+        className="shell relative"
+      >
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12">
+          <div>
+            <Heading
+              as="h1"
+              immediate
+              delay={0.45}
+              gap={0.05}
+              lines={["Technology that moves", "humanity forward."]}
+              className="font-display text-[clamp(27px,3.3vw,46px)] font-normal leading-[1.08] tracking-[-0.032em] text-paper"
+            />
+            <SplittingText
+              text="Intelligent, secure and meaningful software for businesses, institutions and the people inside them."
+              type="words"
+              stagger={0.012}
+              delay={1.15}
+              initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: duration.base, ease: ease.out }}
+              className="measure-tight mt-5 text-[16px] leading-[1.6] text-muted"
+            />
           </div>
 
-          {/* Scroll cue */}
           <motion.div
-            aria-hidden
-            style={reduce ? undefined : { opacity: cueFade }}
-            className="pointer-events-none absolute inset-x-0 bottom-6 hidden justify-center lg:flex"
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: 0.09, delayChildren: 1.5 } },
+            }}
+            initial="hidden"
+            animate="show"
+            className="flex flex-wrap items-center gap-3 lg:justify-end lg:pb-1"
           >
-            <motion.span
-              className="h-10 w-[1px] origin-top bg-gradient-to-b from-blue-soft/70 to-transparent"
-              animate={{ scaleY: [0.3, 1, 0.3], opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: ease.inOut }}
-            />
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 14, scale: 0.97 },
+                show: { opacity: 1, y: 0, scale: 1, transition: spring.soft },
+              }}
+            >
+              <Magnetic strength={0.32} range={110} onlyOnHover disableOnTouch>
+                <Button href="/products">Explore our products</Button>
+              </Magnetic>
+            </motion.div>
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 14, scale: 0.97 },
+                show: { opacity: 1, y: 0, scale: 1, transition: spring.soft },
+              }}
+            >
+              <Magnetic strength={0.26} range={100} onlyOnHover disableOnTouch>
+                <Button href="/vision" variant="outline">
+                  Discover our vision
+                </Button>
+              </Magnetic>
+            </motion.div>
           </motion.div>
-
-          {/* Teaches the click interaction without a line of instructional copy */}
-          <CursorFollow side="bottom" align="start" sideOffset={18}>
-            <span className="hidden select-none rounded-full border border-line/70 bg-ink-2/80 px-3 py-1.5 text-[12.5px] text-muted backdrop-blur-md lg:inline-block">
-              click to crystallise
-            </span>
-          </CursorFollow>
-        </motion.section>
-      </CursorContainer>
-    </CursorProvider>
+        </div>
+      </motion.div>
+    </motion.section>
   );
 }
