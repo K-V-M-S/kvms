@@ -117,7 +117,7 @@ const fragment = /* glsl */ `
 
     vec3 shell = mix(uShellDim, uShellLit, vShade);
     /* The disc runs warm at the centre and cools toward the rim. */
-    vec3 disc = mix(uDiscInner, uDiscOuter, smoothstep(0.2, 1.1, vRad));
+    vec3 disc = mix(uDiscInner, uDiscOuter, smoothstep(0.3, 1.12, vRad));
     vec3 col = mix(shell, disc, vKind);
     col = mix(col, vec3(1.0), vGlow * 0.2);
 
@@ -184,7 +184,7 @@ function Field({
 
     /* Disc: denser toward the middle, barely any thickness. */
     for (let k = 0; k < discCount; k++) {
-      const rr = 0.14 + Math.pow(rand(), 0.78) * 1.08;
+      const rr = 0.26 + Math.pow(rand(), 0.66) * 0.96;
       const a = rand() * Math.PI * 2;
       const thickness = (rand() + rand() + rand() - 1.5) * 0.032;
       pos[i * 3] = rr * Math.cos(a);
@@ -330,9 +330,9 @@ export default function HeroScene() {
     >
       <Field
         still={still}
-        shellRows={compact ? 64 : 92}
-        shellCols={compact ? 130 : 190}
-        discCount={compact ? 8000 : 16000}
+        shellRows={compact ? 54 : 76}
+        shellCols={compact ? 110 : 158}
+        discCount={compact ? 5000 : 9800}
         pointScale={compact ? 4.2 : 5.6}
       />
     </Canvas>

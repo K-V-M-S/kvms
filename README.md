@@ -99,9 +99,9 @@ state.
 cutting through it. Two populations share one geometry and one draw call (plus
 a soft bloom pass underneath):
 
-- a lat/long grid shell (~17k points on desktop), which reads as rings of light
+- a lat/long grid shell (~12k points on desktop), which reads as rings of light
   and is naturally denser toward the rim
-- an equatorial disc (~16k points) that shears — inner rings come round faster
+- an equatorial disc (~10k points, open at the centre) that shears — inner rings come round faster
   than outer ones, the way a real disc does — running warm amber at the centre
   and violet at the rim
 
