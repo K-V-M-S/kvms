@@ -139,12 +139,14 @@ function Field({
   shellCols,
   discCount,
   pointScale,
+  baseZ,
 }: {
   still: boolean;
   shellRows: number;
   shellCols: number;
   discCount: number;
   pointScale: number;
+  baseZ: number;
 }) {
   const sharp = useRef<THREE.ShaderMaterial>(null);
   const bloom = useRef<THREE.ShaderMaterial>(null);
@@ -299,25 +301,30 @@ function Field({
 
     if (!still) {
       const c = cam as THREE.PerspectiveCamera;
+      /* Frame-rate independent damping, so everything trails rather than
+         snapping. */
+      const k0 = 1 - Math.exp(-delta * 3.2);
       const half = Math.tan((c.fov * Math.PI) / 360) * c.position.z;
       const px = lean.current.x * half * (size.width / size.height);
       const py = -lean.current.y * half;
       for (const m of maps) m!.uPointer.value.set(px, py, 0);
 
-      /* Three things turn it: a slow drift of its own, the pointer, and how
-         far down the page you are. */
+      /* The pointer only leans it; scrolling is what turns it and pulls it
+         toward you. */
       const scroll = Math.min(
         1.6,
         window.scrollY / Math.max(1, window.innerHeight)
       );
-      const targetYaw = t * 0.052 + lean.current.x * 0.95 + scroll * 1.9;
-      const targetPitch = 0.3 - lean.current.y * 0.3;
+      const targetYaw = t * 0.052 + lean.current.x * 0.1 + scroll * 2.1;
+      const targetPitch = 0.3 - lean.current.y * 0.07;
 
-      /* Frame-rate independent damping, so it trails the pointer instead of
-         snapping to it. */
-      const k = 1 - Math.exp(-delta * 3.2);
-      spin.current.yaw += (targetYaw - spin.current.yaw) * k;
-      spin.current.pitch += (targetPitch - spin.current.pitch) * k;
+      /* Dolly rather than scale, so perspective opens up as it comes forward
+         and the points stay crisp. */
+      const dolly = Math.min(1, scroll);
+      c.position.z += (baseZ - baseZ * 0.5 * dolly - c.position.z) * k0;
+
+      spin.current.yaw += (targetYaw - spin.current.yaw) * k0;
+      spin.current.pitch += (targetPitch - spin.current.pitch) * k0;
 
       if (group.current) {
         group.current.rotation.y = spin.current.yaw;
@@ -361,16 +368,18 @@ export default function HeroScene() {
   const compact =
     typeof window !== "undefined" &&
     window.matchMedia("(max-width: 768px)").matches;
+  const baseZ = compact ? 4.3 : 3.6;
 
   return (
     <Canvas
       dpr={[1, compact ? 2 : 2]}
-      camera={{ position: [0, 0, compact ? 4.3 : 3.6], fov: 40 }}
+      camera={{ position: [0, 0, baseZ], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       frameloop={still ? "demand" : "always"}
       aria-hidden
     >
       <Field
+        baseZ={baseZ}
         still={still}
         shellRows={compact ? 54 : 76}
         shellCols={compact ? 110 : 158}

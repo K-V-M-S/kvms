@@ -105,11 +105,16 @@ a soft bloom pass underneath):
   than outer ones, the way a real disc does — running warm amber at the centre
   and violet at the rim
 
-Three things turn it: a slow drift of its own, the pointer moving across the
-hero, and how far down the page you are — all damped in a frame-rate
-independent way, so it trails your hand rather than snapping to it. The
-pointer listener sits on the hero element, not the canvas, because the copy
-sits over the canvas and would otherwise swallow the events.
+It turns on a slow drift of its own. The pointer only leans it a little — a
+few degrees plus a small drift of the whole canvas. Scrolling is what really
+moves it: the globe turns, and the camera dollies toward it, so it comes
+forward as you read past. Everything is damped in a frame-rate independent
+way, so it trails rather than snaps.
+
+The zoom is a camera dolly, not a CSS scale — perspective opens up as it comes
+forward and the points stay crisp instead of being resampled. The pointer
+listener sits on the hero element, not the canvas, because the copy sits over
+the canvas and would otherwise swallow the events.
 
 A thin band of brightness crosses it every seven
 seconds, and clicking anywhere in the hero starts one from that point (up to
@@ -126,8 +131,10 @@ uniforms and nothing else. Knobs worth knowing:
 - size and density: `shellRows` / `shellCols` / `discCount` / `pointScale` in
   the exported component, set separately for phones
 - framing: the camera distance, also set separately for phones
-- how much the pointer and scroll turn it: `targetYaw` / `targetPitch` in the
-  frame loop, and the damping constant beside them
+- how much the pointer leans it and the scroll turns it: `targetYaw` /
+  `targetPitch` in the frame loop, and `k0` beside them for the damping
+- how far it comes forward: the `dolly` line in the frame loop (it travels
+  from `baseZ` to half of it over one viewport of scroll)
 - ripple cadence, width and speed: `CYCLE` and the `ripple()` function
 - how strongly the ripple reads: the `vGlow` terms in the fragment shader (the
   white mix, the alpha boost) and the point-size boost in the vertex shader
