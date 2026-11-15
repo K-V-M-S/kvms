@@ -1,6 +1,6 @@
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import DotField from "@/components/vendor/reactbits/DotField";
+import PatternWaves from "@/components/vendor/reactbits/PatternWaves";
 
 /* Each page keeps its own accent. The grid is quiet until the pointer passes
    over it, then it bulges like a lens. */
@@ -26,22 +26,19 @@ export function PageHeader({
 
   return (
     <section className="relative isolate grain overflow-hidden pb-16 pt-[136px] lg:pb-24 lg:pt-[168px]">
-      {/* A dot grid that answers the pointer, keyed to this page's accent. */}
+      {/* A lit halftone surface, keyed to this page's accent. */}
       <div aria-hidden className="absolute inset-0 -z-20">
-        <DotField
-          dotRadius={1.3}
-          dotSpacing={24}
-          gradientFrom={t.from}
-          gradientTo={t.to}
-          gradientAngle={120}
-          glowColor={t.glow}
-          glowRadius={200}
-          glowIntensity={0.55}
-          cursorRadius={260}
-          bulgeStrength={0.8}
-          baseOpacity={0.42}
-          sparkle={false}
-          holdToZoom={false}
+        <PatternWaves
+          preset="silk"
+          color={t.to}
+          backgroundColor="#04060e"
+          opacity={0.95}
+          fade="edges"
+          fadeSize={0.65}
+          speed={0.5}
+          interactive
+          cursorSize={46}
+          cursorStrength={0.55}
         />
       </div>
       <div
@@ -49,7 +46,7 @@ export function PageHeader({
         className="absolute inset-0 -z-10"
         style={{
           background:
-            `radial-gradient(58% 68% at 24% 46%, rgba(4,6,14,.72), rgba(4,6,14,.3) 60%, transparent 80%),` +
+            `radial-gradient(58% 68% at 24% 46%, rgba(4,6,14,.6), rgba(4,6,14,.22) 60%, transparent 80%),` +
             `radial-gradient(60% 70% at 15% 0%, ${t.wash}, transparent 70%)`,
         }}
       />
