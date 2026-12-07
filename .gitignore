@@ -50,3 +50,7 @@ next-env.d.ts
 # scratch
 *.local
 /unslop/
+
+# Impeccable: the skill itself lives in ~/.claude, these are this
+# project's own config and the hook's per-session scan cache
+.impeccable/
