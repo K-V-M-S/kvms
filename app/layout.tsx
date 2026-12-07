@@ -20,6 +20,14 @@ const figtree = Figtree({
   display: "swap",
 });
 
+/* Rendered by `app/og.png/route.tsx` from `app/_og/card.tsx`. */
+const shareCard = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: `${site.name}: Building useful technology for everyone`,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -40,6 +48,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name}: Building useful technology for everyone`,
     description: site.description,
+    images: [shareCard],
   },
   /* A relative canonical. Next resolves it against `metadataBase` together
      with the pathname of the page being rendered, so every route declares
@@ -47,10 +56,10 @@ export const metadata: Metadata = {
      site had no canonical at all, which leaves it to the crawler to guess
      whether /products and /products/ are one page or two. */
   alternates: { canonical: "./" },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: [shareCard] },
   /* No `icons` here on purpose. This pointed at the full 1254px brand mark,
      169KB of it, which every page then downloaded as its favicon on top of
-     the 5KB copy `next/image` had already resized for the navigation -- the
+     the 6KB 128px copy the navigation actually draws -- the
      single heaviest request on the site, spent on a 16px square. The icons
      are files now: `app/icon.png`, `app/apple-icon.png` and the existing
      `app/favicon.ico`, which Next finds by name, fingerprints and serves at

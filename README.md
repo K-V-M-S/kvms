@@ -273,10 +273,12 @@ would get a blank hero.
 
 ## Metadata, icons and the share card
 
-- `app/opengraph-image.tsx` and `app/twitter-image.tsx` both render
-  `app/_og/card.tsx`, a 1200x630 card drawn from the site's own tokens rather
-  than exported from a design file, so it cannot drift away from the pages it
-  represents.
+- `app/og.png/route.tsx` renders `app/_og/card.tsx`, a 1200x630 card drawn
+  from the site's own tokens rather than exported from a design file, so it
+  cannot drift away from the pages it represents. The layout points both
+  `og:image` and `twitter:image` at `/og.png`. It is a route rather than
+  `opengraph-image.tsx` because static export writes that convention to a file
+  with no extension, which GitHub Pages serves with the wrong content type.
 - Outfit and Figtree are committed as static `.ttf` instances in `app/_og/`.
   satori cannot parse the variable fonts `next/font` fetches, and a build
   should not depend on a font request succeeding.

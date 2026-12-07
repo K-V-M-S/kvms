@@ -8,8 +8,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       className="group flex items-center gap-1.5"
       aria-label="KVMSLabs: home"
     >
+      {/* Pre-sized, because static export has no image optimizer: 128px
+          covers this 56px slot at 2x, for 6KB instead of the 169KB master. */}
       <Image
-        src="/brand/kvmslabs-mark.webp"
+        src="/brand/kvmslabs-mark-128.webp"
         alt=""
         width={56}
         height={56}
