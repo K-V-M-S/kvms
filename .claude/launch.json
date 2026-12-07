@@ -4,14 +4,35 @@
     {
       "name": "kvms-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "kvms-prod",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["next", "start", "--port", "3100"],
+      "runtimeArgs": [
+        "next",
+        "start",
+        "--port",
+        "3100"
+      ],
       "port": 3100
+    },
+    {
+      "name": "kvms-export",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve",
+        "out",
+        "--listen",
+        "3200",
+        "--no-clipboard"
+      ],
+      "port": 3200
     }
   ]
 }
