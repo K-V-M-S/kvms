@@ -11,6 +11,10 @@ import { Logo } from "./Logo";
 import { nav } from "@/lib/site";
 import { duration, ease, spring } from "@/lib/motion";
 
+/* Declared once at module scope: creating it during render would remount the
+   link on every pass. */
+const MotionLink = motion.create(Link);
+
 /* The active item is one highlight that travels between links (a shared layout
  * animation), not a class toggle on each one. The bar under the header reports
  * reading progress. */
@@ -62,9 +66,10 @@ export function Nav() {
             className="hidden shrink-0 lg:block"
             onMouseLeave={() => setHovered(null)}
           >
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-0.5">
               {nav.map((item) => {
                 const active = pathname.startsWith(item.href);
+                const lit = marker === item.href;
                 return (
                   <li key={item.href} className="relative">
                     <Link
@@ -72,29 +77,32 @@ export function Nav() {
                       aria-current={active ? "page" : undefined}
                       onMouseEnter={() => setHovered(item.href)}
                       onFocus={() => setHovered(item.href)}
-                      className={`group relative flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[14.5px] transition-colors duration-300 ${
-                        active ? "text-paper" : "text-muted hover:text-paper"
+                      className={`group relative flex items-center whitespace-nowrap px-3.5 py-2 text-[14px] transition-colors duration-300 ${
+                        active || lit ? "text-paper" : "text-muted"
                       }`}
                     >
-                      {marker === item.href && (
+                      {/* One marker travels between the items. It used to take
+                          the accent of whichever page it was over, so the nav
+                          changed colour five times as the pointer crossed it.
+                          It is a surface step with a hairline now, and the
+                          accent is kept for the tick that says where you are. */}
+                      {lit && (
                         <motion.span
                           layoutId="nav-marker"
-                          className="absolute inset-0 -z-10 rounded-full bg-ink-3"
+                          className="absolute inset-0 -z-10 rounded-[4px] border border-line-strong bg-ink-3"
                           transition={spring.soft}
                         />
                       )}
-                      <motion.span
-                        className="h-[5px] w-[5px] rounded-full"
-                        animate={{
-                          backgroundColor: active
-                            ? "#1c7cf0"
-                            : marker === item.href
-                              ? "#5aa3ff"
-                              : "#1a2340",
-                          scale: marker === item.href ? 1.25 : 1,
-                        }}
-                        transition={spring.snappy}
-                      />
+                      {/* The current page keeps a tick under it even when the
+                          marker has travelled elsewhere. */}
+                      {active && (
+                        <motion.span
+                          layoutId="nav-current"
+                          aria-hidden
+                          className="absolute inset-x-3.5 -bottom-px h-px bg-accent"
+                          transition={spring.soft}
+                        />
+                      )}
                       {item.label}
                     </Link>
                   </li>
@@ -104,16 +112,24 @@ export function Nav() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* The press lives on the link itself. It used to sit on a
+                wrapping div, and Motion makes anything carrying `whileTap`
+                keyboard-operable by giving it `tabindex="0"` -- correct for a
+                div that is really a control, wrong here, where the control was
+                the link inside it. A keyboard user got a dead stop that
+                showed no focus ring and did nothing on Enter, then had to
+                press Tab again to reach the actual CTA. On the link, the
+                press also answers Enter, which the wrapper never did. */}
             <Magnetic strength={0.3} range={90} onlyOnHover disableOnTouch>
-              <motion.div whileTap={{ scale: 0.96 }} transition={spring.snappy}>
-                <Link
-                  href="/contact"
-                  className="hidden whitespace-nowrap rounded-full bg-paper px-5 py-2.5 text-[14px] font-medium text-ink transition-shadow duration-300 hover:shadow-[0_12px_40px_-12px_rgba(238,242,251,.6)] lg:inline-flex"
-                >
-                  <span className="xl:hidden">Let&rsquo;s build together</span>
-                  <span className="hidden xl:inline">Let&rsquo;s build something together</span>
-                </Link>
-              </motion.div>
+              <MotionLink
+                href="/contact"
+                whileTap={{ scale: 0.96 }}
+                transition={spring.snappy}
+                className="hidden whitespace-nowrap rounded-full bg-paper px-5 py-2.5 text-[14px] font-medium text-ink transition-shadow duration-300 hover:shadow-[0_12px_40px_-12px_rgba(238,242,251,.6)] lg:inline-flex"
+              >
+                <span className="xl:hidden">Let&rsquo;s build together</span>
+                <span className="hidden xl:inline">Let&rsquo;s build something together</span>
+              </MotionLink>
             </Magnetic>
 
             <motion.button
@@ -149,7 +165,7 @@ export function Nav() {
           <div className="absolute inset-0 bg-line/70" />
           <ScrollProgress
             mode="scaleX"
-            className="absolute inset-0 origin-left bg-gradient-to-r from-blue via-blue-soft to-teal"
+            className="absolute inset-0 origin-left bg-accent"
           />
         </motion.div>
       </motion.div>

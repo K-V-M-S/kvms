@@ -14,8 +14,6 @@
  * invented. Replace the text, then set `placeholder: false`.
  * ========================================================================== */
 
-export type Accent = "blue" | "teal" | "amber" | "violet";
-
 export type Product = {
   slug: string;
   /** EDIT: product name as it should appear everywhere. */
@@ -26,7 +24,6 @@ export type Product = {
   summary: string;
   /** EDIT: the real-world problem this product addresses. */
   problem: { heading: string; body: string };
-  accent: Accent;
   /** Abstract visual used until real screenshots exist. */
   visual: "orbit" | "stream" | "lattice";
   /** EDIT: key capabilities. Describe what it does, plainly. */
@@ -51,7 +48,6 @@ export const products: Product[] = [
       heading: "The problem it solves",
       body: "Describe the real-world problem here: who runs into it, what it costs them today, and why existing approaches fall short.",
     },
-    accent: "blue",
     visual: "orbit",
     capabilities: [
       { title: "Capability one", body: "Replace with a real capability and a sentence on what it lets someone do." },
@@ -60,9 +56,9 @@ export const products: Product[] = [
       { title: "Capability four", body: "Replace with a real capability and a sentence on what it lets someone do." },
     ],
     useCases: [
-      { who: "Enterprises", what: "Describe the outcome for this audience." },
-      { who: "Institutions", what: "Describe the outcome for this audience." },
       { who: "Individuals", what: "Describe the outcome for this audience." },
+      { who: "Organisations", what: "Describe the outcome for this audience." },
+      { who: "Educators", what: "Describe the outcome for this audience." },
     ],
     flow: ["Step one", "Step two", "Step three", "Step four"],
     shots: [],
@@ -78,7 +74,6 @@ export const products: Product[] = [
       heading: "The problem it solves",
       body: "Describe the real-world problem here: who runs into it, what it costs them today, and why existing approaches fall short.",
     },
-    accent: "teal",
     visual: "stream",
     capabilities: [
       { title: "Capability one", body: "Replace with a real capability and a sentence on what it lets someone do." },
@@ -87,8 +82,8 @@ export const products: Product[] = [
       { title: "Capability four", body: "Replace with a real capability and a sentence on what it lets someone do." },
     ],
     useCases: [
-      { who: "Government", what: "Describe the outcome for this audience." },
-      { who: "Education", what: "Describe the outcome for this audience." },
+      { who: "Educators", what: "Describe the outcome for this audience." },
+      { who: "Developers", what: "Describe the outcome for this audience." },
       { who: "Communities", what: "Describe the outcome for this audience." },
     ],
     flow: ["Step one", "Step two", "Step three", "Step four"],
@@ -105,7 +100,6 @@ export const products: Product[] = [
       heading: "The problem it solves",
       body: "Describe the real-world problem here: who runs into it, what it costs them today, and why existing approaches fall short.",
     },
-    accent: "violet",
     visual: "lattice",
     capabilities: [
       { title: "Capability one", body: "Replace with a real capability and a sentence on what it lets someone do." },
@@ -114,9 +108,9 @@ export const products: Product[] = [
       { title: "Capability four", body: "Replace with a real capability and a sentence on what it lets someone do." },
     ],
     useCases: [
-      { who: "Businesses", what: "Describe the outcome for this audience." },
+      { who: "Organisations", what: "Describe the outcome for this audience." },
       { who: "Developers", what: "Describe the outcome for this audience." },
-      { who: "Partners", what: "Describe the outcome for this audience." },
+      { who: "Communities", what: "Describe the outcome for this audience." },
     ],
     flow: ["Step one", "Step two", "Step three", "Step four"],
     shots: [],
@@ -126,9 +120,8 @@ export const products: Product[] = [
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 
-export const accentHex: Record<Accent, string> = {
-  blue: "#1c7cf0",
-  teal: "#0fbf93",
-  amber: "#f7941e",
-  violet: "#7b4fe8",
-};
+/* Products used to carry an accent each, so the products page showed three
+   hues at once and no product page agreed with the one before it. There is one
+   accent, and `soft` is the step to use as text or an icon on ink. */
+export const accent = "#1c7cf0";
+export const accentSoft = "#5aa3ff";

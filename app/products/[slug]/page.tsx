@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { products, getProduct, accentHex } from "@/lib/products";
+import { products, getProduct, accent as c } from "@/lib/products";
 import { ProductVisual } from "@/components/sections/ProductVisual";
 import { CapabilityExplorer } from "@/components/sections/CapabilityExplorer";
 import { Heading } from "@/components/ui/Heading";
@@ -33,7 +33,6 @@ export default async function ProductPage({
   const product = getProduct(slug);
   if (!product) notFound();
 
-  const c = accentHex[product.accent];
   const index = products.findIndex((p) => p.slug === slug);
   const next = products[(index + 1) % products.length];
   /* Layout personality varies per product so no two pages read alike. */
@@ -42,20 +41,11 @@ export default async function ProductPage({
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate grain overflow-hidden pb-20 pt-[132px] lg:pb-28 lg:pt-[164px]">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10"
-          style={{
-            background: `radial-gradient(70% 80% at ${
-              mirrored ? "85%" : "15%"
-            } 0%, ${c}26, transparent 70%)`,
-          }}
-        />
+      <section className="relative isolate grain overflow-hidden pb-20 pt-[136px] lg:pb-28 lg:pt-[168px]">
         <div className="shell">
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 text-[14.5px] text-muted transition-colors hover:text-paper"
+            className="inline-flex items-center gap-2 text-[14px] text-muted transition-colors hover:text-paper"
           >
             <ArrowLeft size={15} />
             All products
@@ -65,7 +55,7 @@ export default async function ProductPage({
             className={`mt-10 grid items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-16`}
           >
             <div className={mirrored ? "lg:order-2" : ""}>
-              <SectionLabel tone={product.accent}>
+              <SectionLabel>
                 {product.placeholder ? "Product slot" : "Product"}
               </SectionLabel>
               <Heading
@@ -79,8 +69,10 @@ export default async function ProductPage({
               </p>
               <Link
                 href="/contact"
-                className="group mt-9 inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-[15px] font-medium text-ink transition-all duration-400 hover:-translate-y-px"
-                style={{ background: c === "#f7941e" ? c : "#eef2fb" }}
+                /* The off-white primary, the same one the rest of the site
+                   uses. It was a per-accent fill with a branch for the one
+                   hue light enough to take dark text. */
+                className="group mt-9 inline-flex items-center gap-2.5 rounded-full bg-paper px-6 py-3.5 text-[15px] font-medium text-ink transition-colors duration-200 hover:bg-white"
               >
                 Talk to us about {product.name}
                 <ArrowRight size={16} className="transition-transform duration-400 group-hover:translate-x-1" />
@@ -114,7 +106,7 @@ export default async function ProductPage({
       <section className="py-24 lg:py-32">
         <div className="shell">
           <div className="mb-14 max-w-2xl">
-            <SectionLabel tone={product.accent}>What it does</SectionLabel>
+            <SectionLabel>What it does</SectionLabel>
             <Heading
               lines={["Capabilities, one", "at a time."]}
               className="display-md mt-6 text-[clamp(30px,4vw,50px)] text-paper"
@@ -128,7 +120,7 @@ export default async function ProductPage({
       <section className="py-24 lg:py-32">
         <div className="shell">
           <div className="max-w-2xl">
-            <SectionLabel tone={product.accent}>How it works</SectionLabel>
+            <SectionLabel>How it works</SectionLabel>
             <Heading
               lines={["From input to outcome."]}
               className="display-md mt-6 text-[clamp(30px,4vw,50px)] text-paper"
@@ -165,7 +157,7 @@ export default async function ProductPage({
       <section className="py-24 lg:py-32">
         <div className="shell">
           <div className="max-w-2xl">
-            <SectionLabel tone={product.accent}>Who it is for</SectionLabel>
+            <SectionLabel>Who it is for</SectionLabel>
             <Heading
               lines={["Built for the people", "who have to use it."]}
               className="display-md mt-6 text-[clamp(30px,4vw,50px)] text-paper"
@@ -178,7 +170,7 @@ export default async function ProductPage({
                   <h3 className="font-display text-[23px] font-light tracking-[-0.02em] text-paper">
                     {u.who}
                   </h3>
-                  <p className="mt-3 text-[15.5px] leading-[1.7] text-muted">
+                  <p className="mt-3 text-[15px] leading-[1.7] text-muted">
                     {u.what}
                   </p>
                 </div>
@@ -202,7 +194,7 @@ export default async function ProductPage({
           </div>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3.5 text-[15px] text-paper transition-colors hover:border-blue-soft/60"
+            className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3.5 text-[15px] text-paper transition-colors hover:border-accent/60"
           >
             Start a conversation
             <ArrowRight size={16} />

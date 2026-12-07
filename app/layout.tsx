@@ -23,26 +23,38 @@ const figtree = Figtree({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name}: Technology that moves humanity forward`,
+    default: `${site.name}: Building useful technology for everyone`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
   keywords: [
     "KVMSLabs",
-    "Sovereign Symbiotic Intelligence",
-    "software product studio",
-    "secure engineering",
-    "intelligent software",
+    "useful technology",
+    "software products",
+    "applications and tools",
+    "developer tools",
   ],
   openGraph: {
     type: "website",
     url: site.url,
     siteName: site.name,
-    title: `${site.name}: Technology that moves humanity forward`,
+    title: `${site.name}: Building useful technology for everyone`,
     description: site.description,
   },
+  /* A relative canonical. Next resolves it against `metadataBase` together
+     with the pathname of the page being rendered, so every route declares
+     itself rather than all seventeen of them pointing at the home page. The
+     site had no canonical at all, which leaves it to the crawler to guess
+     whether /products and /products/ are one page or two. */
+  alternates: { canonical: "./" },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/brand/kvmslabs-mark.webp" },
+  /* No `icons` here on purpose. This pointed at the full 1254px brand mark,
+     169KB of it, which every page then downloaded as its favicon on top of
+     the 5KB copy `next/image` had already resized for the navigation -- the
+     single heaviest request on the site, spent on a 16px square. The icons
+     are files now: `app/icon.png`, `app/apple-icon.png` and the existing
+     `app/favicon.ico`, which Next finds by name, fingerprints and serves at
+     the sizes they are actually drawn at. */
 };
 
 export default function RootLayout({
@@ -50,7 +62,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${outfit.variable} ${figtree.variable}`}>
-      <body>
+      {/* Browser extensions (password managers, ColorZilla, Grammarly and the
+          like) add their own attributes to <body> before React hydrates, which
+          React reports as a mismatch we cannot fix from here. This silences the
+          warning for this element's attributes only; its children are still
+          checked normally. */}
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-paper focus:px-5 focus:py-2 focus:text-ink"

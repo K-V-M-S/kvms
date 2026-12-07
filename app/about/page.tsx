@@ -8,22 +8,22 @@ import { Rise } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "KVMSLabs is a software company building technology with purpose: intelligent, secure and human-centric systems for businesses, institutions and communities.",
+    "KVMSLabs is a technology company that builds applications, web applications, software and tools for individuals, organisations, educators, developers and communities.",
 };
 
 /* EDIT: replace with the real company history, team and milestones. */
 const story = [
   {
     heading: "Why we exist",
-    body: "Most software is built to make a business more efficient. That is a reasonable goal, and it is not a sufficient one. We started KVMSLabs to work on the other half of the question: what does technology owe the people on the other side of it?",
+    body: "Plenty of difficult things stay difficult simply because nobody has got round to making them easier. That gap is where we work. We look for the friction in everyday life and in professional work, and we build something that takes it out.",
   },
   {
     heading: "How we build",
-    body: "Small teams, close to the problem. We would rather spend an extra week understanding how something actually works today than ship a solution to a problem nobody has. Security, accessibility and plain language are requirements in the first design review, not revisions in the last one.",
+    body: "Small teams, close to the problem. We would rather spend an extra week understanding how something actually works today than ship a solution to a problem nobody has. Clarity, accessibility and plain language are requirements in the first design review, not revisions in the last one.",
   },
   {
     heading: "What we are working toward",
-    body: "A set of products that share one foundation and work better together than apart: intelligent, interoperable, and owned by the people who run them.",
+    body: "A growing set of products that are genuinely useful on their own and work well together: practical, properly maintained, and within reach of the people who need them.",
   },
 ];
 
@@ -32,8 +32,8 @@ export default function AboutPage() {
     <>
       <PageHeader
         label="About us"
-        lines={["A software company", "with a point of view."]}
-        intro="KVMSLabs builds innovative software that solves real problems, simplifies people's lives, empowers businesses and contributes something back. We believe technology should not simply exist to make businesses more efficient. It should create meaningful value for everyone."
+        lines={["A technology company", "that builds products."]}
+        intro="KVMSLabs builds applications, web applications, software and tools for individuals, organisations, educators, developers and communities. We are interested in one question above all: what is harder than it needs to be, and can we make it easier?"
       />
 
       <section className="py-24 lg:py-32">

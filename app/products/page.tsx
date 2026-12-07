@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { products, accentHex } from "@/lib/products";
+import { products, accentSoft } from "@/lib/products";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { ProductVisual } from "@/components/sections/ProductVisual";
 import { FinalCTA } from "@/components/sections/FinalCTA";
@@ -10,7 +10,7 @@ import { Rise } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "Our products",
   description:
-    "Software from KVMSLabs. Each product solves one problem well, on a shared foundation of security, intelligence and interoperability.",
+    "Products from KVMSLabs: applications, web applications, software and tools, each built to take something difficult and make it easier.",
 };
 
 export default function ProductsIndex() {
@@ -18,13 +18,14 @@ export default function ProductsIndex() {
     <>
       <PageHeader
         label="Our products"
-        lines={["Software built to", "earn its place."]}
-        intro="Every product here began with a problem worth solving. They share a foundation: secure by design, intelligent where it matters, built to work with the systems you already have. And each one stands on its own."
-        tone="teal"
+        lines={["Products built", "to be used."]}
+        intro="Everything here started as something that was harder than it needed to be. We build applications, web applications, software and tools, we keep them maintained after release, and each one is meant to be useful on its own."
       />
 
-      <section className="shell py-20 lg:py-28">
-        <div className="grid gap-14 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-20">
+      {/* The section spans the viewport so its tonal band does; `shell`
+          belongs on the inner wrapper that holds the content to its column. */}
+      <section className="py-20 lg:py-28">
+        <div className="shell grid gap-14 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-20">
           {products.map((p, i) => (
             <Rise key={p.slug} delay={(i % 2) * 0.1}>
               <article className="group flex h-full flex-col">
@@ -48,7 +49,7 @@ export default function ProductsIndex() {
                     Explore {p.name}
                     <ArrowUpRight
                       size={16}
-                      style={{ color: accentHex[p.accent] }}
+                      style={{ color: accentSoft }}
                       className="transition-transform duration-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />
                   </Link>

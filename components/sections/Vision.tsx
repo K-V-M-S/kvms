@@ -1,38 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 export function Vision() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const glow = useTransform(scrollYProgress, [0, 0.5, 1], [0.25, 1, 0.3]);
-  const lift = useTransform(scrollYProgress, [0, 1], [60, -60]);
-
   return (
-    <section
-      ref={ref}
-      className="relative isolate overflow-hidden py-32 lg:py-44"
-    >
-      <motion.div
-        aria-hidden
-        style={reduce ? undefined : { opacity: glow, y: lift }}
-        className="absolute inset-x-0 bottom-[-30%] -z-10 h-[70%]"
-      >
-        <div
-          className="h-full w-full"
-          style={{
-            background:
-              "radial-gradient(60% 100% at 50% 100%, rgba(28,124,240,.38), transparent 70%)",
-          }}
-        />
-      </motion.div>
+    <section className="relative isolate overflow-hidden py-32 lg:py-44">
       <div
         aria-hidden
         className="absolute inset-x-0 bottom-0 -z-10 h-px"
@@ -43,21 +16,23 @@ export function Vision() {
       />
 
       <div className="shell text-center">
-        <SectionLabel tone="teal" center>
+        <SectionLabel center>
           Our vision
         </SectionLabel>
         <Heading
-          lines={["Building a better", "digital tomorrow."]}
+          lines={["Making difficult", "things easier."]}
           className="display mx-auto mt-7 text-[clamp(38px,7vw,92px)] text-paper"
         />
-        <p className="measure mx-auto mt-9 text-[17.5px] leading-[1.75] text-muted">
-          We want a digital world where capable software is not a privilege.
-          Where a hospital, a school, a small business and a single person all
-          have access to systems that are intelligent, secure and genuinely
-          theirs. That is a long project, and it is the one we have chosen.
+        <p className="measure mx-auto mt-9 text-[17px] leading-[1.75] text-muted">
+          We believe great technology is not necessarily complicated
+          technology. Sometimes the best innovation on offer is simply taking
+          something difficult and making it easier, for the person at home, the
+          team at work, the teacher, the developer and the group organising
+          something together.
         </p>
-        <p className="measure mx-auto mt-6 text-[17.5px] leading-[1.75] text-paper/85">
-          Every product we release is a step toward it.
+        <p className="measure mx-auto mt-6 text-[17px] leading-[1.75] text-paper/85">
+          That is the work: understand a real problem, then turn it into
+          something people can genuinely use.
         </p>
       </div>
     </section>

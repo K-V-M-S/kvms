@@ -422,9 +422,18 @@ export default function HeroScene() {
   return (
     <div ref={host} className="h-full w-full">
     <Canvas
-      dpr={[1, compact ? 2 : 2]}
+      /* The whole performance cost of the site is this canvas. At DPR 2 on a
+         1440 viewport it renders 3015x1884, 5.7M pixels, and `antialias`
+         put MSAA on top of that: mobile LCP measured 3.2s against a 1.5s
+         budget, and the same page with the canvas suppressed measured 0.7s.
+         Nothing here has a hard edge to alias -- it is a point cloud with
+         soft, round sprites -- so MSAA was paying for an artefact the
+         material does not have. The shader reads `gl.getPixelRatio()` into
+         `uPixelRatio` and scales the points by it, so a lower ratio comes
+         out the same size, just cheaper. */
+      dpr={[1, compact ? 1.5 : 1.75]}
       camera={{ position: [0, 0, baseZ], fov: 40 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       frameloop={still || !onScreen ? "never" : "always"}
       aria-hidden
     >

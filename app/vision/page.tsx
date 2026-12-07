@@ -7,7 +7,7 @@ import { FinalCTA } from "@/components/sections/FinalCTA";
 export const metadata: Metadata = {
   title: "Our vision",
   description:
-    "Sovereign Symbiotic Intelligence: the KVMSLabs philosophy, and the digital future we are working toward.",
+    "The KVMSLabs philosophy: technology should be useful, accessible and built to solve real problems. Often the best innovation is making something difficult easier.",
 };
 
 export default function VisionPage() {
@@ -15,9 +15,8 @@ export default function VisionPage() {
     <>
       <PageHeader
         label="Our vision"
-        lines={["Technology should", "belong to everyone."]}
-        intro="We are working toward a digital world where capable software is not a privilege, where the systems people depend on are intelligent, secure, interconnected and genuinely theirs. Our philosophy has a name: Sovereign Symbiotic Intelligence."
-        tone="violet"
+        lines={["Useful technology,", "within reach."]}
+        intro="We believe great technology is not necessarily complicated technology. Often the best innovation on offer is taking something difficult and making it easier. That is what we work on, and we want the result to be within reach of far more people than it usually is."
       />
       <Philosophy background={false} />
       <Vision />

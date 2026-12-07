@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import {
   motion,
   useMotionValue,
@@ -11,14 +11,16 @@ import {
   useTransform,
 } from "motion/react";
 import { Magnetic } from "@animate-ui/react/primitives/effects/magnetic";
-import { SplittingText } from "@animate-ui/react/primitives/texts/splitting";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
-import { duration, ease, spring } from "@/lib/motion";
+import { ease, spring } from "@/lib/motion";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
 });
+
+/* Split once at module scope rather than on every render. */
+const INTRO = "We build applications, platforms and tools that make everyday life and professional work easier.".split(" ");
 
 /* The object gets the whole frame. The words sit along the bottom edge, small
  * enough to read as a caption to it rather than compete with it. */
@@ -63,18 +65,6 @@ export function Hero() {
       }}
       className="relative isolate grain flex min-h-[640px] flex-col justify-end overflow-hidden pb-14 pt-[72px] lg:h-[100svh] lg:min-h-[760px] lg:pb-16"
     >
-      {/* Ambient wash */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-20"
-        style={{
-          background:
-            "radial-gradient(50% 45% at 52% 44%, rgba(28,124,240,.16), transparent 70%)," +
-            "radial-gradient(38% 34% at 72% 62%, rgba(247,148,30,.11), transparent 70%)," +
-            "radial-gradient(42% 38% at 22% 30%, rgba(123,79,232,.10), transparent 70%)",
-        }}
-      />
-
       <motion.div
         style={
           reduce
@@ -105,30 +95,47 @@ export function Hero() {
       >
         <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12">
           <div>
+            {/* The choreography used to open at 0.45s, bring the line in at
+                1.15s and the buttons at 1.5s. Measured from first paint on a
+                throttled phone that put the first readable word most of a
+                second after the page had arrived and the CTA a second and a
+                half after that, which is a long time to look at an empty
+                frame. The order is unchanged; the whole sequence is now over
+                in about the time the old one took to start. */}
             <Heading
               as="h1"
               immediate
-              delay={0.45}
+              delay={0.12}
               gap={0.05}
-              lines={["Technology that moves", "humanity forward."]}
+              lines={["Building useful technology", "for everyone."]}
               className="font-display text-[clamp(27px,3.3vw,46px)] font-normal leading-[1.08] tracking-[-0.032em] text-paper"
             />
-            <SplittingText
-              text="Intelligent, secure and meaningful software for businesses, institutions and the people inside them."
-              type="words"
-              stagger={0.012}
-              delay={1.15}
-              initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: duration.base, ease: ease.out }}
-              className="measure-tight mt-5 text-[16px] leading-[1.6] text-muted"
-            />
+            {/* The same settle `SplittingText` gave it, in CSS. The component
+                is a client component that renders its words at `opacity: 0`
+                until it hydrates, and this line sits above the fold. */}
+            <p className="measure-tight mt-5 text-[16px] leading-[1.6] text-muted">
+              {INTRO.map((word, i, arr) => (
+                <Fragment key={word + i}>
+                  <span
+                    className="settle"
+                    style={
+                      { "--rise-delay": `${0.5 + i * 0.012}s` } as React.CSSProperties
+                    }
+                  >
+                    {word}
+                  </span>
+                  {/* Outside the span, so it is an ordinary word space and an
+                      ordinary place to break the line. */}
+                  {i < arr.length - 1 ? " " : null}
+                </Fragment>
+              ))}
+            </p>
           </div>
 
           <motion.div
             variants={{
               hidden: {},
-              show: { transition: { staggerChildren: 0.09, delayChildren: 1.5 } },
+              show: { transition: { staggerChildren: 0.09, delayChildren: 0.8 } },
             }}
             initial="hidden"
             animate="show"

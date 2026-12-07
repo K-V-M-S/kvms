@@ -3,10 +3,10 @@
 import { motion } from "motion/react";
 import {
   Lightbulb,
-  ShieldCheck,
+  Sparkles,
   HeartHandshake,
+  ShieldCheck,
   Layers,
-  Sprout,
   RefreshCw,
 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
@@ -16,44 +16,42 @@ import { duration, ease, inViewOnce, spring } from "@/lib/motion";
 const principles = [
   {
     icon: Lightbulb,
-    title: "Innovation with purpose",
-    body: "New for its own sake is noise. We build when there is a problem worth the effort and a person on the other side of it.",
-    tone: "#1c7cf0",
+    title: "Useful first",
+    body: "We build when there is a problem worth solving and a person on the other side of it. New on its own is not a reason to ship.",
   },
   {
-    icon: ShieldCheck,
-    title: "Security by design",
-    body: "Threat modelling, least privilege and encryption are part of the first design review, not the last one.",
-    tone: "#0fbf93",
+    icon: Sparkles,
+    title: "Simple by design",
+    body: "The complexity belongs in our work, not in yours. A product should make sense the first time someone opens it.",
   },
   {
     icon: HeartHandshake,
-    title: "Human-centric engineering",
-    body: "We design around the person doing the work: their constraints, their vocabulary, their day.",
-    tone: "#f7941e",
+    title: "Made to be reachable",
+    body: "Different people, different devices, different budgets. Using what we build should not depend on having the best of anything.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Dependable and secure",
+    body: "People trust our products with their work and their data. That is a requirement in the first design review, not a revision in the last.",
   },
   {
     icon: Layers,
-    title: "Scalable architecture",
-    body: "The same system should serve ten people and ten thousand without being rewritten in between.",
-    tone: "#7b4fe8",
-  },
-  {
-    icon: Sprout,
-    title: "Meaningful impact",
-    body: "We measure our work by what changes for the people using it, not by what ships.",
-    tone: "#5aa3ff",
+    title: "Built to grow",
+    body: "The same product should serve one person and a whole organisation without being rewritten somewhere in between.",
   },
   {
     icon: RefreshCw,
-    title: "Continuous evolution",
-    body: "Software is never finished. We keep what we build maintained, documented and honest about its limits.",
-    tone: "#0fbf93",
+    title: "Maintained, not abandoned",
+    body: "Software is never finished. We keep what we release working, documented and honest about what it does and does not do.",
   },
 ];
 
+
 /* The grid fills diagonally rather than row by row, so it reads as one move
- * rather than six. Hovering a cell lifts it and warms its own accent. */
+ * rather than six. Each cell used to carry a hue of its own, which turned six
+ * equal commitments into what looked like six categories. Hovering one now
+ * raises it a surface step and draws the accent along its bottom edge, so the
+ * colour marks the thing you are pointing at instead of marking nothing. */
 
 export function Principles() {
   return (
@@ -78,9 +76,13 @@ export function Principles() {
             const Icon = p.icon;
             const diagonal = (i % 3) + Math.floor(i / 3);
             return (
+              /* Two elements, because one cannot do both jobs: a string
+                 whileHover makes a component its own variant root, which would
+                 cut it off from the grid's hidden -> show sequence. So the
+                 outer cell takes the entrance from the grid, and the inner one
+                 owns the rest/hover choreography for its decoration. */
               <motion.div
                 key={p.title}
-                className="group relative bg-ink p-8 lg:p-10"
                 variants={{
                   hidden: { opacity: 0, y: 22 },
                   show: {
@@ -93,42 +95,46 @@ export function Principles() {
                     },
                   },
                 }}
-                whileHover="hover"
-                initial="rest"
-                animate="rest"
               >
-                <motion.span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background: `radial-gradient(70% 60% at 20% 0%, ${p.tone}1f, transparent 70%)`,
-                  }}
-                  variants={{ rest: { opacity: 0 }, hover: { opacity: 1 } }}
-                  transition={{ duration: duration.base, ease: ease.out }}
-                />
                 <motion.div
-                  variants={{
-                    rest: { y: 0, rotate: 0 },
-                    hover: { y: -3, rotate: -6 },
-                  }}
-                  transition={spring.snappy}
-                  className="relative"
+                  className="group relative h-full bg-ink p-8 lg:p-10"
+                  initial="rest"
+                  animate="rest"
+                  whileHover="hover"
                 >
-                  <Icon size={22} strokeWidth={1.3} style={{ color: p.tone }} />
+                  <motion.span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-ink-3"
+                    variants={{ rest: { opacity: 0 }, hover: { opacity: 1 } }}
+                    transition={{ duration: duration.base, ease: ease.out }}
+                  />
+                  <motion.div
+                    variants={{
+                      rest: { y: 0, rotate: 0 },
+                      hover: { y: -3, rotate: -6 },
+                    }}
+                    transition={spring.snappy}
+                    className="relative"
+                  >
+                    <Icon
+                      size={22}
+                      strokeWidth={1.3}
+                      className="text-muted transition-colors duration-300 group-hover:text-paper"
+                    />
+                  </motion.div>
+                  <h3 className="relative mt-7 font-display text-[21px] font-light tracking-[-0.02em] text-paper">
+                    {p.title}
+                  </h3>
+                  <p className="relative mt-3 text-[15px] leading-[1.7] text-muted">
+                    {p.body}
+                  </p>
+                  <motion.span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-px w-full origin-left bg-accent"
+                    variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
+                    transition={{ duration: duration.base, ease: ease.out }}
+                  />
                 </motion.div>
-                <h3 className="relative mt-7 font-display text-[21px] font-light tracking-[-0.02em] text-paper">
-                  {p.title}
-                </h3>
-                <p className="relative mt-3 text-[15.5px] leading-[1.7] text-muted">
-                  {p.body}
-                </p>
-                <motion.span
-                  aria-hidden
-                  className="absolute bottom-0 left-0 h-px w-full origin-left"
-                  style={{ background: p.tone }}
-                  variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
-                  transition={{ duration: duration.base, ease: ease.out }}
-                />
               </motion.div>
             );
           })}

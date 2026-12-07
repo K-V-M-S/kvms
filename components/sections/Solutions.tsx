@@ -11,10 +11,10 @@ import {
   TabsTrigger,
 } from "@animate-ui/react/primitives/tabs";
 import {
+  User,
   Building2,
-  Store,
-  Landmark,
   GraduationCap,
+  Code2,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -30,66 +30,61 @@ type Sector = {
   problem: string;
   value: string;
   points: string[];
-  tone: string;
 };
 
 const sectors: Sector[] = [
   {
-    key: "enterprises",
-    label: "Enterprises",
+    key: "individuals",
+    label: "Individuals",
+    icon: User,
+    problem:
+      "Everyday tasks end up spread across apps that were never meant to work together, and the small friction adds up over a week.",
+    value:
+      "We build applications and tools that take a familiar task and make it quicker and clearer to get through, without asking anyone to learn a new system first.",
+    points: ["Quick to pick up", "Runs on ordinary devices", "No manual required"],
+  },
+  {
+    key: "organisations",
+    label: "Organisations",
     icon: Building2,
     problem:
-      "Large organisations run on systems that were never designed to talk to each other, and the cost of that gap grows every year.",
+      "Teams lose hours to work that software should be handling: re-entering the same information, chasing updates, moving things between tools by hand.",
     value:
-      "We build software that connects what already exists, adds intelligence where it changes a decision, and keeps sensitive data under the organisation's own control.",
-    points: ["Systems that interoperate", "Decisions backed by context", "Data sovereignty by default"],
-    tone: "#1c7cf0",
+      "We build software that fits the way an organisation already works and takes out the steps that should never have needed a person in the first place.",
+    points: ["Fewer manual steps", "Fits existing workflows", "Straightforward to hand over"],
   },
   {
-    key: "businesses",
-    label: "Businesses",
-    icon: Store,
-    problem:
-      "Growing businesses pay for a dozen tools and still do the important work by hand.",
-    value:
-      "We replace the manual work between tools with software that fits how the business actually runs: small enough to adopt, strong enough to rely on.",
-    points: ["Less manual handling", "Adoptable in weeks", "Priced to be reachable"],
-    tone: "#0fbf93",
-  },
-  {
-    key: "government",
-    label: "Government & institutions",
-    icon: Landmark,
-    problem:
-      "Public institutions carry obligations around accountability, continuity and privacy that most commercial software does not take seriously.",
-    value:
-      "We engineer for auditability and long service life, so systems can be inspected, maintained and trusted by the people they serve.",
-    points: ["Auditable by design", "Built for long service life", "Privacy as an obligation"],
-    tone: "#f7941e",
-  },
-  {
-    key: "education",
-    label: "Education",
+    key: "educators",
+    label: "Educators",
     icon: GraduationCap,
     problem:
-      "Institutions want to use modern technology without surrendering student data or locking themselves into one vendor.",
+      "Teaching, marking and coordinating happen across tools that rarely account for how a classroom actually runs day to day.",
     value:
-      "We build open, teachable systems: software that institutions can understand, extend and keep, and that students can learn from.",
-    points: ["Open and extensible", "Student data stays home", "No vendor lock-in"],
-    tone: "#7b4fe8",
+      "We build digital solutions for the practical side of teaching, learning and collaboration, so more of the day goes to the teaching itself.",
+    points: ["Built around the classroom", "Easy to share with students", "Little setup to get going"],
+  },
+  {
+    key: "developers",
+    label: "Developers",
+    icon: Code2,
+    problem:
+      "A good share of engineering time goes to the work around the work: setting things up, repeating yourself, and bridging the gaps between tools.",
+    value:
+      "We build tools and platforms that take the routine parts of software development and technical workflows off the critical path.",
+    points: ["Less repetition", "Fits existing toolchains", "Documented properly"],
   },
   {
     key: "communities",
     label: "Communities",
     icon: Users,
     problem:
-      "The groups doing the most local good usually have the least access to good software.",
+      "Groups organising around a shared need usually have the least access to software that was built with them in mind.",
     value:
-      "We treat community-scale problems as real engineering problems, and build tools that work without a technical team behind them.",
-    points: ["Works without an IT team", "Low cost to operate", "Designed for shared use"],
-    tone: "#5aa3ff",
+      "We build practical digital products for shared use: tools a group can run themselves, without a technical team standing behind them.",
+    points: ["Runs without an IT team", "Low cost to operate", "Made for shared use"],
   },
 ];
+
 
 /* A shared highlight slides between sectors rather than each row lighting up
  * on its own: one object moving, so the eye tracks it. The panel measures and
@@ -112,9 +107,9 @@ export function Solutions() {
       <div className="shell w-full">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <SectionLabel tone="amber">Where it applies</SectionLabel>
+            <SectionLabel>Who we build for</SectionLabel>
             <Heading
-              lines={["One foundation,", "many kinds of work."]}
+              lines={["Different people,", "the same starting point."]}
               className="display-md mt-6 text-[clamp(34px,5vw,62px)] text-paper"
             />
           </div>
@@ -147,14 +142,16 @@ export function Solutions() {
                         size={19}
                         strokeWidth={1.4}
                         className="shrink-0 text-muted transition-colors duration-400 group-data-[state=active]:text-paper"
-                        style={{ color: undefined }}
                       />
                       <span className="font-display text-[clamp(20px,2.3vw,27px)] font-light tracking-[-0.02em] text-muted transition-colors duration-400 group-hover:text-paper/80 group-data-[state=active]:text-paper">
                         {sec.label}
                       </span>
+                      {/* One bar, one colour: the accent marks which sector is
+                          open. Five sectors meant five hues before, and the
+                          colour then told you nothing the position did not. */}
                       <span
-                        className="ml-auto h-[2px] w-0 rounded-full transition-all duration-500 group-data-[state=active]:w-10"
-                        style={{ background: sec.tone }}
+                        aria-hidden
+                        className="ml-auto h-[2px] w-10 origin-right scale-x-0 rounded-full bg-accent transition-transform duration-400 group-data-[state=active]:scale-x-100"
                       />
                     </TabsTrigger>
                   </TabsHighlightItem>
@@ -172,19 +169,11 @@ export function Solutions() {
                   transition={{ duration: duration.base, ease: ease.out }}
                   className="panel relative flex h-full flex-col overflow-hidden rounded-xl p-8 lg:min-h-[var(--pin-block)] lg:p-10"
                 >
-                  <motion.div
-                    aria-hidden
-                    className="absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
-                    style={{ background: `${s.tone}22` }}
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: duration.cinematic, ease: ease.out }}
-                  />
-                  <p className="text-[13.5px] text-muted">The problem</p>
+                  <p className="text-[13px] text-muted">The problem</p>
                   <p className="measure mt-3 text-[17px] leading-[1.65] text-paper/90">
                     {s.problem}
                   </p>
-                  <p className="mt-8 text-[13.5px] text-muted">How we help</p>
+                  <p className="mt-8 text-[13px] text-muted">How we help</p>
                   <p className="measure mt-3 text-[17px] leading-[1.65] text-paper/90">
                     {s.value}
                   </p>

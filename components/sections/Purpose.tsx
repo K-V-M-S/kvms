@@ -15,29 +15,24 @@ import { duration, ease, inViewOnce, spring } from "@/lib/motion";
 
 const commitments = [
   {
-    title: "Purpose-driven innovation",
-    body: "We start with a problem worth solving, not a technology looking for a use. If it does not make something measurably better for the people using it, we do not ship it.",
-    tone: "#1c7cf0",
+    title: "Start with the problem",
+    body: "Every product begins with something that is harder than it should be. If we cannot name who runs into it and why it matters to them, we do not start building.",
   },
   {
-    title: "Human-centric technology",
-    body: "Software should fit the way people already work and think. We design for clarity first, so the people using our products spend their attention on their work, not on the interface.",
-    tone: "#0fbf93",
+    title: "Useful before clever",
+    body: "A product earns its place by being used. We would rather release something small that people reach for every day than something ambitious that nobody opens twice.",
   },
   {
-    title: "Security-first engineering",
-    body: "Security is part of the architecture, not a layer applied at the end. Data stays where it belongs, access is deliberate, and every system is built to be auditable.",
-    tone: "#f7941e",
+    title: "Simple on purpose",
+    body: "Simplicity takes work. We spend the extra time on the design so that the person using the product does not have to spend extra time working us out.",
   },
   {
-    title: "Intelligent software ecosystems",
-    body: "Our products are designed to work together. Shared foundations mean each new piece makes the others more capable instead of adding another silo.",
-    tone: "#7b4fe8",
+    title: "Accessible by default",
+    body: "Plain language, keyboard access, sensible defaults and modest hardware requirements. If something only works for people with the best setup, it is not finished.",
   },
   {
-    title: "Technology for everyone",
-    body: "A large enterprise and a single person should both be able to use what we build. Accessibility, affordability and plain language are design requirements.",
-    tone: "#5aa3ff",
+    title: "Built to be kept",
+    body: "We maintain what we release. Software that is left to rot stops being useful, so the years after launch are part of the product, not an afterthought.",
   },
 ];
 
@@ -57,7 +52,7 @@ export function Purpose() {
           <div>
             <SectionLabel>Who we are</SectionLabel>
             <Heading
-              lines={["Building technology", "with purpose."]}
+              lines={["We build products", "people actually use."]}
               className="display-md mt-6 text-[clamp(34px,5vw,58px)] text-paper"
             />
             <motion.p
@@ -65,12 +60,13 @@ export function Purpose() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={inViewOnce}
               transition={{ duration: duration.slow, delay: 0.3, ease: ease.out }}
-              className="measure-tight mt-6 text-[16.5px] leading-[1.7] text-muted"
+              className="measure-tight mt-6 text-[16px] leading-[1.7] text-muted"
             >
-              KVMSLabs is a software company working on problems that matter,
-              for businesses, institutions, communities and the people inside
-              them. We believe technology earns its place by making something
-              genuinely better, not merely faster.
+              KVMSLabs is a technology company. We design and build
+              applications, web applications, software and tools, and we
+              release them as products. Every one of them starts with the same
+              question: what is harder than it needs to be, and can we make it
+              easier?
             </motion.p>
           </div>
 
@@ -90,19 +86,19 @@ export function Purpose() {
                     onClick={() => goTo(i)}
                     className="group flex w-full items-center gap-4 py-4 text-left"
                   >
-                    <span className="relative h-[7px] w-[7px] shrink-0">
+                    <span className="relative h-2 w-2 shrink-0">
                       <span className="absolute inset-0 rounded-full bg-line" />
-                      <span
-                        className="absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-data-[state=open]:opacity-100"
-                        style={{ background: c.tone, boxShadow: `0 0 18px ${c.tone}` }}
-                      />
+                      {/* Each commitment used to carry its own hue, so the
+                          dot changed colour as the section stepped. The step
+                          is what is being shown, not the colour. */}
+                      <span className="absolute inset-0 rounded-full bg-accent opacity-0 transition-opacity duration-500 group-data-[state=open]:opacity-100" />
                     </span>
                     <span className="font-display text-[clamp(19px,2.1vw,25px)] font-light tracking-[-0.025em] text-muted transition-colors duration-400 group-hover:text-paper/80 group-data-[state=open]:text-paper">
                       {c.title}
                     </span>
                     <span
                       aria-hidden
-                      className="ml-auto block h-px w-8 shrink-0 bg-line transition-colors duration-500 group-data-[state=open]:bg-blue-soft/60"
+                      className="ml-auto block h-px w-8 shrink-0 bg-line transition-colors duration-500 group-data-[state=open]:bg-accent-soft/60"
                     />
                   </AccordionTrigger>
                 </AccordionHeader>
@@ -110,7 +106,7 @@ export function Purpose() {
                   transition={{ ...spring.soft, stiffness: 240 }}
                   className="overflow-hidden"
                 >
-                  <p className="measure block pb-5 pl-[27px] text-[15px] leading-[1.65] text-muted">
+                  <p className="measure block pb-5 pl-7 text-[15px] leading-[1.65] text-muted">
                     {c.body}
                   </p>
                 </AccordionContent>

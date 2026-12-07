@@ -7,7 +7,7 @@ import { FinalCTA } from "@/components/sections/FinalCTA";
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "How KVMSLabs software serves enterprises, businesses, government and institutions, education, communities and individuals.",
+    "Who KVMSLabs builds for: individuals, organisations, educators, developers and communities, and what changes when the software actually fits.",
 };
 
 export default function SolutionsPage() {
@@ -15,9 +15,8 @@ export default function SolutionsPage() {
     <>
       <PageHeader
         label="Solutions"
-        lines={["The same foundation,", "shaped to the work."]}
-        intro="A hospital, a school, a growing business and a single person have very different constraints and the same right to software that works. These are the places our technology is designed to serve, and what changes when it does."
-        tone="amber"
+        lines={["Built for the people", "who will use it."]}
+        intro="A person at home, a team at work, a teacher, a developer and a community group have very different days and the same need for software that actually fits. These are the people we build for, and what changes when we get it right."
       />
       <Solutions />
       <Principles />

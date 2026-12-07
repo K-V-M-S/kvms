@@ -79,7 +79,7 @@ export function ContactForm() {
             rows={6}
             onFocus={() => setFocused("message")}
             onBlur={() => setFocused(null)}
-            className="w-full resize-y rounded-lg border border-line bg-ink-2 px-4 py-3.5 text-[15.5px] text-paper outline-none placeholder:text-muted/70"
+            className="w-full resize-y rounded-lg border border-line bg-ink-2 px-4 py-3.5 text-[15px] text-paper outline-none placeholder:text-muted/70"
             placeholder="A few sentences about the problem is plenty to start."
           />
           <Underline on={focused === "message"} />
@@ -136,7 +136,7 @@ function Underline({ on }: { on: boolean }) {
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center rounded-full bg-gradient-to-r from-blue via-blue-soft to-teal"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center rounded-full bg-accent"
       initial={false}
       animate={{ scaleX: on ? 1 : 0, opacity: on ? 1 : 0 }}
       transition={spring.soft}
@@ -168,7 +168,7 @@ function Field({
           placeholder={field.placeholder}
           onFocus={() => setFocused(field.name)}
           onBlur={() => setFocused(null)}
-          className="w-full rounded-lg border border-line bg-ink-2 px-4 py-3.5 text-[15.5px] text-paper outline-none placeholder:text-muted/70"
+          className="w-full rounded-lg border border-line bg-ink-2 px-4 py-3.5 text-[15px] text-paper outline-none placeholder:text-muted/70"
         />
         <Underline on={focused === field.name} />
       </div>

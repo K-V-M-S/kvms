@@ -14,7 +14,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         width={56}
         height={56}
         priority
-        className="h-12 w-12 transition-transform duration-500 group-hover:scale-[1.06]"
+        className="h-12 w-12"
       />
       {!compact && (
         <span className="font-display text-[17px] font-normal tracking-[-0.02em] text-paper">

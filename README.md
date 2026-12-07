@@ -68,7 +68,7 @@ Where each library earns its place:
 
 | Where | What |
 | --- | --- |
-| Hero | word-by-word masked headline, `SplittingText` for the supporting line, spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
+| Hero | word-by-word masked headline and settling intro line, both in CSS rather than Motion (see Performance below), spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
 | Product showcase | per-product scroll scenes - spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
 | Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
 | Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
@@ -81,7 +81,8 @@ Where each library earns its place:
 Performance notes: everything animates `transform`, `opacity` and `filter`
 only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
 scroll-linked values are spring-smoothed rather than recomputed per frame in
-React; and the point field runs entirely in the vertex shader.
+React; and the point field runs entirely in the vertex shader. Above the fold
+is the exception to all of it - see Performance.
 
 ## Third-party: React Bits
 
@@ -160,7 +161,7 @@ outlined badges - a filled chip carrying the brand dot, then the label in its
 own cell, set in mono caps (`components/ui/SectionLabel.tsx`); each section
 picks one of the four accents.
 
-Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
+The palette is taken from the
 mark (`public/brand/kvmslabs-mark.webp`, transparent so it sits on the dark
 background without a tile): deep ink background, with blue / teal / amber / violet as the four accents
 (the four figures in the mark). Display type is Outfit, body is Figtree.
@@ -228,152 +229,62 @@ Note: `gl_PointSize` is in device pixels, so it is multiplied by the renderer's
 pixel ratio - without that the dots render sub-pixel and the whole thing looks
 washed out on retina screens.
 
-## Still to fill in
+## Performance
 
-These carry deliberate placeholder copy - no capability, metric or claim has
-been invented:
+Measured on a production build (`npm run build && npx next start`), Lighthouse
+against `localhost`. Desktop scores 100 across the board; mobile scores 96 with
+real applied throttling (4x CPU, Slow 4G) and FCP = LCP = 1.6s.
 
-- `lib/products.ts` - all three products (names, descriptions, capabilities,
-  use cases, steps, screenshots).
-- `lib/site.ts` - email, phone, address, social URLs, production domain.
-- `app/legal/privacy` and `app/legal/terms` - need your legal counsel.
-- `app/about/page.tsx` - the `story` array (history, team, milestones).
-- `components/sections/ContactForm.tsx` - currently composes a `mailto:`;
-  swap `handleSubmit` for a POST to your endpoint when one exists.
+Two things got it there, and the second one is not obvious.
 
-## Animation system
+**The hero shipped invisible.** Motion for React serialises a component's
+`initial` state into inline styles during server rendering, so every word of
+the h1 and the intro line arrived as
+`style="opacity:0;transform:translateY(115%)"`. The text was downloaded and
+laid out and still could not paint until React had hydrated - the largest
+contentful element on the page was waiting on a bundle. Above the fold the same
+movement now runs as a CSS animation (`rise-in` / `settle-in` in
+`app/globals.css`, staggered with a `--rise-delay` custom property per word),
+so it starts at first paint and needs no JavaScript at all. `Heading` keeps
+both engines: pass `immediate` for the CSS path above the fold, and everything
+below the fold stays on Motion, where waiting for hydration costs nothing
+because the reader has not scrolled there yet.
 
-Motion for React (`motion`) does the choreography; Animate UI
-(`@animate-ui/react`) supplies the animated primitives that would otherwise be
-hand-rolled. The shared vocabulary lives in `lib/motion.ts` - four curves, four
-springs, and the variants (`rise`, `lift`, `emerge`, `wipe`, `draw`) that every
-section composes from, so the whole site moves as one hand.
+Worth knowing if you touch this: the space between two words has to sit
+*outside* the clipped span. A trailing space at the end of an inline-block adds
+no width, the mask's `overflow: hidden` eats it, and the words jam together -
+and that space is also the only place the line is allowed to break.
 
-`components/motion/MotionRoot.tsx` sets the house defaults and wraps the app in
-`MotionConfig reducedMotion="user"`, which snaps every Motion animation to its
-end state for anyone who asks for less movement.
+**The canvas was the CPU cost, not the paint cost.** At DPR 2 on a 1440
+viewport the hero rendered 5.7M pixels with MSAA on top, for 720ms of blocking
+time. Nothing in a point cloud of soft round sprites has a hard edge to alias,
+so `antialias` was paying for an artefact the material does not have. The
+canvas now caps at `dpr={[1, 1.5]}` on phones and `1.75` on desktop with
+`antialias: false`; the shader reads `gl.getPixelRatio()` into `uPixelRatio` and
+scales the points by it, so they come out the same size, just cheaper. Blocking
+time dropped to 180ms and the globe is indistinguishable.
 
-Where each library earns its place:
+Reduced motion: the global override in `app/globals.css` zeroes
+`animation-delay` as well as `animation-duration`. It has to. An entrance
+written as `animation: ... both` holds its `from` frame for the whole length of
+its delay, so cutting only the duration leaves staggered content invisible for
+the delay and then snaps it in - the one reader who asked for less movement
+would get a blank hero.
 
-| Where | What |
-| --- | --- |
-| Hero | word-by-word masked headline, `SplittingText` for the supporting line, spring pointer parallax on two depth layers, scroll-linked exit (lift + fade + blur), `Magnetic` CTAs, `CursorFollow` hint |
-| Product showcase | per-product scroll scenes - spring-smoothed parallax, rotation and scale; copy assembles in sequence; `Tilt` for pointer depth; `Shine` sweep |
-| Product visuals | each product has its own arrival: orbit rings draw, stream channels draw then carry traffic, lattice nodes land then link up |
-| Navigation | shared-layout marker that travels between links (`layoutId`), `ScrollProgress` reading bar, `AnimatePresence` mobile sheet with staggered items |
-| Solutions | Animate UI `Tabs` with a sliding highlight, pinned so scrolling steps through the sectors |
-| Who we are | Animate UI Radix `Accordion`, pinned so scrolling opens one commitment at a time |
-| Principles | grid fills on the diagonal; hover lifts the cell and warms its own accent |
-| Philosophy and page headers | React Bits "PatternWaves" - a lit halftone surface, keyed to each section's accent |
-| Contact | `RippleButton`, focus underlines that grow from the centre, `AnimatePresence` on the button label |
+## Metadata, icons and the share card
 
-Performance notes: everything animates `transform`, `opacity` and `filter`
-only; the WebGL hero is lazy-loaded client-side (`next/dynamic`, `ssr: false`);
-scroll-linked values are spring-smoothed rather than recomputed per frame in
-React; and the point field runs entirely in the vertex shader.
-
-## Third-party: React Bits
-
-`components/vendor/reactbits/PatternWaves.tsx` is the "PatternWaves"
-background from [React Bits](https://reactbits.dev), vendored unchanged with
-its licence alongside it. It is a lit halftone surface that moves like draped
-silk and reacts to the pointer.
-
-It runs behind every page header and behind the philosophy section, keyed to
-the accent of whatever it sits in. It needs `ogl`, a small public-domain
-WebGL library - the only npm dependency any of these backgrounds has asked
-for.
-
-Only one field runs per page: the philosophy section takes `background={false}`
-on the vision page, where the header already carries one. Two stacked read as
-a single field spilling across the divider.
-
-**Licence, worth knowing before this ships:** MIT + Commons Clause. Using it
-as part of a website, including commercially, is expressly granted. What the
-licence forbids is selling, sublicensing or redistributing the component
-itself - alone, bundled, or as a ported version. So this site is fine; turning
-the site into a template or starter kit for sale would not be. The full text
-sits next to the component in `components/vendor/reactbits/LICENSE.md`.
-
-ESLint ignores `components/vendor/**` so the file stays byte-identical to
-upstream and updates stay easy to diff.
-
-## Pinned sections
-
-"Who we are" and "Solutions" hold still while you scroll past them and step
-through their content - `components/motion/usePinnedSteps.tsx`.
-
-Scroll position is the only source of truth. The page is never scroll-jacked
-or re-timed; the hook just reads how far through the section you are and maps
-it to an index. Clicking a step calls `goTo`, which scrolls you there, so a
-click and a scroll can never disagree.
-
-One thing worth knowing if you touch this: the accordion and tabs are
-controlled by that index, so they must **not** call `goTo` from
-`onValueChange`. Doing that makes the component scroll the page that drives
-the component, and steps get skipped. Clicks are wired on the triggers
-instead.
-
-Both sections size their content block to `--pin-block` (in
-`app/globals.css`), so the two read as a pair and neither resizes as its steps
-change. Change that one value to resize both.
-
-Pinning is desktop-only and is skipped under reduced motion; on phones both
-sections lay out normally and stay tappable. Scroll budget per step is the
-second argument to `usePinnedSteps` - keep it short, or the page feels stuck.
-
-The hero canvas stops drawing once it scrolls off screen (an
-IntersectionObserver flips the R3F `frameloop` to `never`). Without that it
-keeps rendering ~22k points every frame for the whole page, and scrolling
-anywhere feels heavy.
-
-## A note on scrolling
-
-`html` deliberately does **not** set `scroll-behavior: smooth`. With it set,
-the App Router animates its scroll reset on every navigation, so leaving one
-page near the bottom could land you part-way down the next one. Smooth
-scrolling is asked for per call instead (`window.scrollTo({ behavior:
-"smooth" })` in the pinned-steps hook), which is unaffected.
-
-## Design system
-
-Tokens live in `app/globals.css` under `@theme`. The palette is taken from the
-mark (`public/brand/kvmslabs-mark.webp`, transparent so it sits on the dark
-background without a tile): deep ink background, with blue / teal / amber / violet as the four accents
-(the four figures in the mark). Display type is Outfit, body is Figtree.
-
-Motion respects `prefers-reduced-motion` throughout: the WebGL field freezes
-and switches to on-demand rendering, and every reveal renders in its final
-state.
-
-## The hero: "order, propagating"
-
-`components/three/HeroScene.tsx` draws ~17k particles (9k on phones) twice -
-once sharp, once as a soft bloom underneath - plus a wireframe of the four
-orbits. Each particle carries two positions: a drifting home in a cloud, and
-an ordered target forming a crystalline core inside the four orbits of the
-logo.
-
-The cycle:
-
-- **On load** the field arrives scattered and already ordered, gathers inward
-  into the mark over ~2 seconds, holds, then releases into drift.
-- **Every 5.6 seconds** a front expands outward from the centre. Behind it
-  particles snap to their ordered position and the orbit wireframe ignites;
-  then it dissolves back into drift. Ordered points get *finer*, not larger -
-  chaos is soft and diffuse, order is precise.
-- **Clicking anywhere in the hero** fires another front from that point, up to
-  three at once.
-
-The four coloured bodies ride the same orbits the particles snap onto, and
-tint whatever is near them.
-
-All of it runs in the vertex shader - the only per-frame CPU work is four
-orbit positions and a handful of uniforms. Knobs worth knowing:
-
-- timings: the `INTRO_*` and `CYCLE` constants at the top of the file
-- front speed and dwell: the `wave()` function
-- drift vs. ordered brightness: the `body` term in the field fragment shader
-- bloom strength: `uSizeMul` on the bloom material and its `body` term
-- size and placement on screen: the camera distance, and the canvas wrapper's
-  inset classes in `components/sections/Hero.tsx`
+- `app/opengraph-image.tsx` and `app/twitter-image.tsx` both render
+  `app/_og/card.tsx`, a 1200x630 card drawn from the site's own tokens rather
+  than exported from a design file, so it cannot drift away from the pages it
+  represents.
+- Outfit and Figtree are committed as static `.ttf` instances in `app/_og/`.
+  satori cannot parse the variable fonts `next/font` fetches, and a build
+  should not depend on a font request succeeding.
+- Icons are files - `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` -
+  which Next finds by name, fingerprints and serves at the size they are drawn
+  at. There is deliberately no `icons` key in the layout's metadata: it used to
+  point at the full 1254px brand mark, 169KB, downloaded by every page to fill
+  a 16px square.
+- `alternates: { canonical: "./" }` is relative on purpose. Next resolves it
+  against `metadataBase` plus the pathname of the page being rendered, so all
+  seventeen routes declare themselves instead of pointing at the home page.

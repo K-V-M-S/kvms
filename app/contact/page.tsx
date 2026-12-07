@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Tell KVMSLabs what you are trying to solve. We will tell you honestly whether we are the right people to build it.",
+    "Tell KVMSLabs what you are trying to solve. If we can help make it easier, we will show you how we would start.",
 };
 
 export default function ContactPage() {
@@ -15,7 +15,7 @@ export default function ContactPage() {
       <PageHeader
         label="Contact"
         lines={["Let's build something", "together."]}
-        intro="Tell us what you are trying to solve. If we are the right people to build it, we will say so and show you how we would start. If we are not, we will say that too."
+        intro="Tell us what you are trying to solve, whether it is something small you run into every day or something your whole team works around. If we can help make it easier, we will show you how we would start. If we cannot, we will say so."
       />
 
       <section className="py-20 lg:py-28">

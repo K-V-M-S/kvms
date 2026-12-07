@@ -6,7 +6,7 @@ import { motion, useInView } from "motion/react";
 import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import { Shine } from "@animate-ui/react/primitives/effects/shine";
 import type { Product } from "@/lib/products";
-import { accentHex } from "@/lib/products";
+import { accent } from "@/lib/products";
 import { draw, duration, ease, spring } from "@/lib/motion";
 
 /* Each product gets its own visual language and its own way of arriving:
@@ -18,22 +18,13 @@ import { draw, duration, ease, spring } from "@/lib/motion";
  * screenshot, once one exists, replaces the abstract art and keeps the frame. */
 
 export function ProductVisual({ product }: { product: Product }) {
-  const c = accentHex[product.accent];
+  const c = accent;
   const shot = product.shots[0];
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.35 });
 
   return (
     <figure ref={ref} className="relative">
-      <motion.div
-        aria-hidden
-        className="absolute -inset-12 -z-10 blur-3xl"
-        style={{ background: `radial-gradient(50% 50% at 50% 50%, ${c}26, transparent 70%)` }}
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : {}}
-        transition={{ duration: duration.cinematic, ease: ease.out }}
-      />
-
       <Tilt maxTilt={7} perspective={1400} transition={spring.soft}>
         <TiltContent>
           <motion.div
@@ -62,7 +53,7 @@ export function ProductVisual({ product }: { product: Product }) {
                   />
                 ))}
                 <motion.span
-                  className="ml-3 text-[12.5px] text-muted"
+                  className="ml-3 text-[12px] text-muted"
                   initial={{ opacity: 0, x: -6 }}
                   animate={inView ? { opacity: 1, x: 0 } : {}}
                   transition={{ duration: duration.base, delay: 0.42 }}
@@ -98,8 +89,12 @@ export function ProductVisual({ product }: { product: Product }) {
         </TiltContent>
       </Tilt>
 
+      {/* The caption was `text-muted/70`, which measured 3.7:1 against the
+          page, under the 4.5:1 floor, and it was the only thing holding
+          desktop accessibility at 97. At 12px it needs the full muted step,
+          not a faded one. */}
       {!shot && (
-        <figcaption className="mt-3 text-[12.5px] text-muted/70">
+        <figcaption className="mt-3 text-[12px] text-muted">
           Visual placeholder. It drops out as soon as a product screenshot is added.
         </figcaption>
       )}

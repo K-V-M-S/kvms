@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { Magnetic } from "@animate-ui/react/primitives/effects/magnetic";
-import { products, accentHex } from "@/lib/products";
+import { products, accent } from "@/lib/products";
 import { ProductVisual } from "./ProductVisual";
 import { Heading } from "@/components/ui/Heading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -48,7 +48,7 @@ function Slab({ index }: { index: number }) {
   /* the accent rule above each scene draws itself as the scene arrives */
   const ruleScale = useTransform(scrollYProgress, [0.05, 0.3], [0, 1]);
 
-  const c = accentHex[product.accent];
+  const c = accent;
 
   return (
     <div
@@ -80,7 +80,7 @@ function Slab({ index }: { index: number }) {
           className={flip ? "lg:order-1" : ""}
         >
           <motion.div variants={copyItem}>
-            <SectionLabel tone={product.accent}>
+            <SectionLabel>
               {product.placeholder ? "Product slot" : "Product"}
             </SectionLabel>
           </motion.div>
@@ -95,7 +95,7 @@ function Slab({ index }: { index: number }) {
           </motion.p>
           <motion.p
             variants={copyItem}
-            className="measure mt-6 text-[16.5px] leading-[1.75] text-muted"
+            className="measure mt-6 text-[16px] leading-[1.75] text-muted"
           >
             {product.summary}
           </motion.p>
@@ -108,7 +108,7 @@ function Slab({ index }: { index: number }) {
                 className="flex items-baseline gap-3 text-[15px] text-paper/85"
               >
                 <motion.span
-                  className="mt-[7px] h-[5px] w-[5px] shrink-0 rounded-full"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ background: c }}
                   variants={{
                     hidden: { scale: 0 },
@@ -158,9 +158,9 @@ export function ProductShowcase() {
       <div className="shell pt-28 lg:pt-36">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <SectionLabel tone="teal">What we build</SectionLabel>
+            <SectionLabel>What we build</SectionLabel>
             <Heading
-              lines={["Products with a", "reason to exist."]}
+              lines={["Applications, platforms", "and useful tools."]}
               className="display-md mt-6 text-[clamp(34px,5vw,62px)] text-paper"
             />
           </div>
@@ -169,11 +169,11 @@ export function ProductShowcase() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={inViewOnce}
             transition={{ duration: duration.slow, delay: 0.25, ease: ease.out }}
-            className="measure-tight text-[16.5px] leading-[1.7] text-muted lg:pb-3"
+            className="measure-tight text-[16px] leading-[1.7] text-muted lg:pb-3"
           >
-            Each product solves one problem well, and shares a common
-            foundation of security, intelligence and open interoperability with
-            the rest.
+            Each product takes one thing that is harder than it needs to be
+            and makes it easier. They stand on their own, and they are built to
+            work well alongside each other.
           </motion.p>
         </div>
       </div>

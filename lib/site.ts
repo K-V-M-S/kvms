@@ -2,9 +2,9 @@
 
 export const site = {
   name: "KVMSLabs",
-  philosophy: "Sovereign Symbiotic Intelligence",
+  tagline: "Building useful technology for everyone.",
   description:
-    "KVMSLabs builds intelligent, secure and meaningful software: technology that empowers businesses, connects communities and creates a better digital future.",
+    "KVMSLabs builds applications, web applications, software and tools for individuals, organisations, educators, developers and communities: practical technology that makes everyday life and professional work easier.",
   url: "https://kvmslabs.com", // EDIT
   contact: {
     email: "hello@kvmslabs.com", // EDIT

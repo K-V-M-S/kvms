@@ -2,8 +2,12 @@
 
 /* ============================================================
    KVMSLabs design tokens
-   Palette derived from the company logo: four figures (blue,
-   teal, amber, violet) orbiting a white code mark on deep ink.
+   One cool neutral ramp from the logo's deep ink, and one accent
+   taken from its blue figure. The logo's other three hues live in
+   the mark itself and in the hero globe, which is the only place
+   on a page that carries rich colour. Everything else -- chrome,
+   surfaces, borders, labels, markers -- is the ramp plus that one
+   accent, used sparingly.
    ============================================================ */
 
 @theme {
@@ -15,11 +19,15 @@
   --color-line: #1a2340;
   --color-paper: #eef2fb;
   --color-muted: #8894b4;
-  --color-blue: #1c7cf0;
-  --color-blue-soft: #5aa3ff;
-  --color-teal: #0fbf93;
-  --color-amber: #f7941e;
-  --color-violet: #7b4fe8;
+  /* One step above --color-line, for a marker that is present but
+     not active. Inactive things sit here; the active one takes the
+     accent. */
+  --color-line-strong: #2a3657;
+  /* The accent. `accent` fills (a chip, a bar, a dot); `accent-soft`
+     is the one to set as text or an icon on ink, where the darker
+     value does not clear 4.5:1. */
+  --color-accent: #1c7cf0;
+  --color-accent-soft: #5aa3ff;
 
   --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
@@ -35,7 +43,13 @@
   --pin-block: 27rem;
 }
 
-* { border-color: var(--color-line); }
+/* The hairline default, in the base layer on purpose. Unlayered, this rule
+   outranks every utility Tailwind puts in `@layer utilities`, which silently
+   killed `border-accent`, `border-line-strong` and every hover border on the
+   site -- a one-line default quietly beating fifteen deliberate ones. */
+@layer base {
+  * { border-color: var(--color-line); }
+}
 
 html {
   /* Deliberately not `scroll-behavior: smooth`: that makes the router
@@ -53,7 +67,7 @@ body {
   overflow-x: hidden;
 }
 
-::selection { background: var(--color-blue); color: #fff; }
+::selection { background: var(--color-accent); color: #fff; }
 
 /* Typographic rhythm ---------------------------------------- */
 .display {
@@ -88,15 +102,12 @@ main > section:nth-of-type(even):not([data-surface="base"]) {
 
 /* Surfaces --------------------------------------------------- */
 .panel {
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(28, 124, 240, 0.08), transparent 60%),
-    var(--color-ink-2);
+  /* A tone shift inside one neutral, not a coloured wash. */
+  background: linear-gradient(160deg, var(--color-ink-3), var(--color-ink-2) 62%);
   border: 1px solid var(--color-line);
 }
 
 .hairline { border-top: 1px solid var(--color-line); }
-
-.glow-blue  { box-shadow: 0 0 0 1px rgba(28,124,240,.25), 0 24px 80px -30px rgba(28,124,240,.65); }
 
 .grain::after {
   content: "";
@@ -109,7 +120,7 @@ main > section:nth-of-type(even):not([data-surface="base"]) {
 
 /* Focus ------------------------------------------------------ */
 :where(a, button, [role="button"], input, textarea, select):focus-visible {
-  outline: 2px solid var(--color-blue-soft);
+  outline: 2px solid var(--color-accent-soft);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -146,9 +157,46 @@ main > section:nth-of-type(even):not([data-surface="base"]) {
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
+    /* Delay has to go with duration. An entrance written as
+       `animation: ... both` holds its `from` frame for the length of its
+       delay, so cutting only the duration left the staggered hero words
+       invisible for their full delay and then snapped them in -- the one
+       reader who asked for less movement got a blank hero instead. */
+    animation-delay: 0s !important;
     transition-duration: .001ms !important;
   }
 }
+
+/* Above-the-fold entrance ------------------------------------ */
+/* The hero's words used to rise out of their mask under Motion, which meant
+   the server sent them with `opacity: 0` inline and nothing above the fold
+   painted until React had hydrated. On a throttled phone that measured as
+   1.2s of load delay and 1.6s of render delay inside a 3.2s LCP, against a
+   1.5s budget: the headline was finished, downloaded and laid out, and still
+   invisible, waiting on a bundle.
+
+   The same movement in CSS starts at first paint and needs no JavaScript at
+   all. The stagger is an `animation-delay` per word, passed in as
+   `--rise-delay`, and the mask is the parent's `overflow: hidden`, as before.
+   Motion still owns everything below the fold, where waiting for hydration
+   costs nothing because the reader has not arrived yet. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(115%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes settle-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(5px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.rise,
+.settle {
+  display: inline-block;
+  animation-delay: var(--rise-delay, 0s);
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+.rise   { animation-name: rise-in;   animation-duration: .9s; }
+.settle { animation-name: settle-in; animation-duration: .5s; }
 
 /* Product visuals -------------------------------------------- */
 @keyframes rotate-cw  { to { transform: rotate(360deg); } }
